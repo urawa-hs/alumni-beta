@@ -24,6 +24,14 @@ import { base } from "./base.ts";
 
 export const routes = route(base, {
   home: get("/"),
+  // 同窓会紹介。本文は content/about.ts
+  about: route("about", {
+    message: get("/message"),
+    overview: get("/overview"),
+    member: get("/member"),
+    branch: get("/branch"),
+    history: get("/history"),
+  }),
   // [feature:hydration-demo]
   hydration: get("/hydration"),
   // [feature:signin] (the push card on this page is [feature:push])

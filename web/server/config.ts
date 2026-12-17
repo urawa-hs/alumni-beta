@@ -25,7 +25,7 @@ export interface Env {
 
 /** Parsed, typed configuration used across the server. */
 export interface Config {
-  /** Origin of the IdP (id.kbn.one). Mirrors the client's `IDP_ORIGIN`. */
+  /** Origin of the IdP (id.urako.jp). Mirrors the client's `IDP_ORIGIN`. */
   readonly idpOrigin: string;
   /**
    * This app's own public origin — the `clientId` / `iss` / `sub` of the
@@ -49,7 +49,7 @@ export interface Config {
 /** Derive the typed {@link Config} from a raw host env record. */
 export function loadConfig(env: Env): Config {
   return {
-    idpOrigin: env.IDP_ORIGIN ?? "https://id.kbn.one",
+    idpOrigin: env.IDP_ORIGIN ?? "https://id.urako.jp",
     rpOrigin: env.RP_ORIGIN ?? "",
     rpSigningKeyJwk: env.RP_SIGNING_KEY_JWK ?? "",
     tursoDatabaseUrl: env.TURSO_DATABASE_URL ?? "",

@@ -65,10 +65,14 @@ if (import.meta.main) {
   const token = Deno.env.get("CLOUDFLARE_API_TOKEN");
   if (!token) throw new Error("CLOUDFLARE_API_TOKEN is not set");
 
-  const { accountId, worker } = config as {
-    accountId: string;
-    worker: { name: string };
-  };
+  // The config is a function of the build context (previews drop the route); only the account
+  // and Worker name are read here, and those are the same either way.
+  const { accountId, worker } = (config as unknown as (
+    ctx: { isPreview: boolean; mode: string | undefined },
+  ) => { accountId: string; worker: { name: string } })({
+    isPreview: false,
+    mode: undefined,
+  });
   const have = await existingSecrets(accountId, worker.name, token);
   const secrets = await secretsToUpload(have, {
     TURSO_AUTH_TOKEN: Deno.env.get("TURSO_AUTH_TOKEN"),

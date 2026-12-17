@@ -1,107 +1,145 @@
+/**
+ * トップページ。現行サイト（sandbox.urako-tama.com）の構成を写している:
+ * About（写真と紹介ページへのリンク）、News、Links、Contact。
+ */
+
 import { css, type Handle } from "@remix-run/component";
 
+import { base } from "../base.ts";
 import { routes } from "../routes.ts";
-import { cardStyle } from "../theme.ts";
+import { sectionHeadingStyle } from "../theme.ts";
+import { color } from "../tokens.ts";
 
-export const title = "Remix3 on Deno Template";
+export const title = "埼玉県立浦和高等学校同窓会";
 export const description =
-  "Remix v3 + Deno reference app with a DPoP session middleware. Served live on Deno Deploy and statically on GitHub Pages.";
+  "埼玉県立浦和高等学校同窓会（Urawa High School Alumni Association）の会員サイト（試験運用中）。";
 
 /** The shell places the sign-in island, so every page boots the runtime. */
 export const hydrate = true;
 
+const aboutLinks = [
+  { label: "会長ご挨拶", href: () => routes.about.message.href() },
+  { label: "同窓会概要", href: () => routes.about.overview.href() },
+  { label: "役員一覧", href: () => routes.about.member.href() },
+  { label: "支部情報", href: () => routes.about.branch.href() },
+  { label: "沿革", href: () => routes.about.history.href() },
+];
+
+const externalLinks = [
+  { label: "note", href: "https://note.com/urawa_hs_alumni" },
+  { label: "浦和高校HP", href: "https://urawa-h.spec.ed.jp/" },
+  { label: "旧同窓会HP", href: "http://urako-tama.com/" },
+];
+
 export default function Home(_handle: Handle) {
   return () => (
     <>
-      <h1>Remix3 on Deno Template</h1>
-      <p>Deno + Remix v3 (fetch-router) リファレンス実装。</p>
-      <p>
-        デモ:{" "}
-        <a href="https://kuboon.github.io/deno-remix-tmpl/">
-          GitHub Pages (静的版)
-        </a>
-        {" / "}
-        <a href="https://deno-remix-tmpl.kuboon.workers.dev/">
-          Cloudflare Workers (サーバー版)
-        </a>
-      </p>
+      <section mix={aboutGridStyle}>
+        <img
+          mix={heroStyle}
+          src={`${base}/static/img/hero.webp`}
+          alt="麗和会館（旧制浦和中学校の校舎）"
+          width="1280"
+          height="612"
+        />
+        <div>
+          <h2 mix={sectionHeadingStyle}>About</h2>
+          <ul mix={linkListStyle}>
+            {aboutLinks.map((link) => (
+              <li key={link.label}>
+                <a href={link.href()}>{link.label}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
-      <section mix={cardStyle}>
-        <h2>構成</h2>
-        <ul mix={listStyle}>
-          <li>
-            <code>packages/remix-dpop-session-middleware/</code>{" "}
-            — DPoP セッション middleware (Remix v3 fetch-router)
-          </li>
-          <li>
-            <code>packages/session-storage-kv/</code>{" "}
-            — Remix v3 SessionStorage を KvRepo で実装
-          </li>
-          <li>
-            <code>web/</code> — この Web アプリ。<code>client/</code>{" "}
-            がブラウザへ渡るもの全て、<code>server/</code> がルーターと API
-          </li>
+      <section mix={sectionStyle}>
+        <h2 mix={sectionHeadingStyle}>News</h2>
+        <p mix={emptyStyle}>お知らせはまだありません。</p>
+      </section>
+
+      <section mix={sectionStyle}>
+        <h2 mix={sectionHeadingStyle}>Links</h2>
+        <ul mix={cardsStyle}>
+          {externalLinks.map((link) => (
+            <li key={link.label}>
+              <a href={link.href} target="_blank" rel="noopener">
+                {link.label}
+              </a>
+            </li>
+          ))}
         </ul>
       </section>
 
-      <section mix={cardStyle}>
-        <h2>デプロイ</h2>
+      <section mix={sectionStyle}>
+        <h2 mix={sectionHeadingStyle}>Contact</h2>
         <p>
-          同じ <code>web/server/router.tsx</code>{" "}
-          から静的サイトを作り、2 通りに配信します。
+          同窓会に関するお問い合わせは、事務局（
+          <a href="mailto:urako-ob@u.email.ne.jp">urako-ob@u.email.ne.jp</a>
+          ）までメールにてお願いいたします。
         </p>
-        <ul mix={listStyle}>
-          <li>
-            <strong>Cloudflare Workers</strong>{" "}
-            — 静的ビルドを Workers の static assets として配信し、<code>
-              /api/*
-            </code>{" "}
-            だけを Worker (<code>web/server/worker.ts</code>) が答える。
-          </li>
-          <li>
-            <strong>GitHub Pages</strong>{" "}
-            — ビルドが同じルーターをクロールして 静的 HTML にする。<code>
-              /api/*
-            </code>{" "}
-            は静的化しない。
-          </li>
-        </ul>
       </section>
-
-      <section mix={cardStyle}>
-        <h2>API エンドポイント (Cloudflare Workers のみ)</h2>
-        <ul mix={listStyle}>
-          <li>
-            <code>GET {routes.api.protected.get.href()}</code>{" "}
-            — DPoP proof 必須。セッションデータを返す
-          </li>
-          <li>
-            <code>POST {routes.api.protected.post.href()}</code>{" "}
-            — DPoP proof 必須。リクエスト body をセッションにマージ
-          </li>
-          <li>
-            <code>POST {routes.api.notify.href()}</code>{" "}
-            — サーバー起点のプッシュ通知 (id.kbn.one 経由)
-          </li>
-          <li>
-            <code>GET {routes.api.turso.href()}</code> — Turso (libSQL) +{" "}
-            <code>@remix-run/data-table</code> のサンプル
-          </li>
-          <li>
-            <code>GET {routes.jwks.href()}</code> — RP の公開 JWKS
-          </li>
-        </ul>
-      </section>
-
-      <p>
-        <a href={routes.hydration.href()}>Hydration のサンプル →</a>{" "}
-        <a href={routes.my.href()}>マイページ →</a>
-      </p>
     </>
   );
 }
 
-const listStyle = css({
-  paddingLeft: "1.1rem",
-  "& li": { marginBlock: "0.4rem" },
+const aboutGridStyle = css({
+  display: "grid",
+  gridTemplateColumns: "repeat(auto-fit, minmax(16rem, 1fr))",
+  gap: "2.5rem",
+  alignItems: "start",
+  marginBlock: "2rem 3rem",
+});
+
+const heroStyle = css({
+  width: "100%",
+  height: "auto",
+  aspectRatio: "1 / 1",
+  objectFit: "cover",
+  borderRadius: "0.5rem",
+});
+
+const linkListStyle = css({
+  listStyle: "none",
+  padding: 0,
+  margin: 0,
+  "& li": { borderBottom: `1px dashed ${color.border}` },
+  "& a": {
+    display: "flex",
+    justifyContent: "space-between",
+    padding: "1.1rem 0.25rem",
+    color: color.fg,
+    textDecoration: "none",
+  },
+  "& a::after": {
+    content: '"●"',
+    fontSize: "0.5rem",
+    color: color.accent,
+    alignSelf: "center",
+  },
+  "& a:hover": { color: color.accent },
+});
+
+const sectionStyle = css({ marginBlock: "3rem" });
+
+const emptyStyle = css({ color: color.muted });
+
+const cardsStyle = css({
+  listStyle: "none",
+  padding: 0,
+  margin: 0,
+  display: "grid",
+  gridTemplateColumns: "repeat(auto-fit, minmax(10rem, 1fr))",
+  gap: "0.25rem",
+  "& a": {
+    display: "block",
+    textAlign: "center",
+    padding: "2rem 1rem",
+    borderRadius: "0.25rem",
+    background: "linear-gradient(#a8c8e8, #eef2f8)",
+    color: "#1f2f45",
+    textDecoration: "none",
+  },
+  "& a:hover": { opacity: 0.85 },
 });

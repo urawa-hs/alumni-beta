@@ -35,10 +35,9 @@
  * before `</head>`, so the link has to come first.
  */
 
-import { attrs, css, type Handle, type RemixNode } from "@remix-run/component";
+import { css, type Handle, type RemixNode } from "@remix-run/component";
 
 import { base, BASE_META_NAME } from "./base.ts";
-import { HELPER_BUTTON_ID, HELPER_SRC_ATTRIBUTE } from "./helper/button.ts";
 import { NavAuth } from "./islands/nav_auth.tsx"; // [feature:signin]
 import { routes } from "./routes.ts";
 import { color, contentWidth } from "./tokens.ts";
@@ -281,85 +280,46 @@ export function Shell(handle: Handle<ShellProps>) {
 
     return (
       <>
+        <p mix={trialStyle} role="status">
+          現在試験運用中です。掲載内容や機能は予告なく変わることがあります。
+        </p>
         <header mix={[bandStyle, headerStyle]}>
           <a
             mix={brandStyle}
             href={routes.home.href()}
             data-rmx-document={document}
           >
-            Remix3 on Deno Template
+            <img
+              src={`${base}/static/img/logo.webp`}
+              alt="埼玉県立浦和高等学校同窓会 Urawa High School Alumni Association"
+              width="360"
+              height="106"
+            />
           </a>
           <nav mix={navStyle}>
-            <a href={routes.home.href()} data-rmx-document={document}>Home</a>
-            <a href={routes.hydration.href()} data-rmx-document={document}>
-              Hydration
-            </a>
-            <a href={routes.blog.index.href()} data-rmx-document={document}>
-              Blog
-            </a>
-            {/* [feature:fullscreen] */}
-            <a href={routes.fullscreen.href()} data-rmx-document={document}>
-              Fullscreen
-            </a>
-            {/* [feature:showcase] */}
-            <a href={routes.showcase.href()} data-rmx-document={document}>
-              UI showcase
-            </a>
-            {
-              /*
-              [feature:spa]
-
-              Always a document navigation, on every page — not just on the ones `documentLinks`
-              covers. A document gets one runtime, and this link leads to the page that boots the
-              other one: reached by a soft navigation, the demo's `run()` would arrive in a document
-              `hydration.ts` already owns, never take over, and leave every link on it loading pages
-              the slow way. Entering a page that starts a different runtime is a document load.
-            */
-            }
-            <a href={routes.spa.show.href({ id: "1" })} data-rmx-document="">
-              SPA
-            </a>
-            {
-              /*
-              The chat's affordance, and only the affordance: `@remix-kbn/helper-agent` draws the
-              panel and leaves opening it to the site, which is the right split — where a support
-              button goes is a thing about this site and nothing about the package.
-
-              A plain `<button>` rather than an island. It needs no state and no rendering, only a
-              listener, and `client/helper/install.ts` attaches that from whichever runtime the
-              page loaded. What it opens arrives on the first click, in a chunk of its own.
-            */
-            }
-            {handle.props.helper
-              ? (
-                <button
-                  type="button"
-                  id={HELPER_BUTTON_ID}
-                  mix={[
-                    helperButtonStyle,
-                    attrs({ [HELPER_SRC_ATTRIBUTE]: handle.props.helper }),
-                  ]}
-                >
-                  Help
-                </button>
-              )
-              : null}
             {/* [feature:signin] */}
             {handle.props.documentLinks
               ? (
                 // A `@remix-run/spa` router renders this shell in the browser and has no way to
                 // hydrate an island, so the sign-in island is replaced by a plain link that leaves
                 // the client router. `/my` has the real control.
-                <a href={routes.my.href()} data-rmx-document="">Sign in</a>
+                <a href={routes.my.href()} data-rmx-document="">ログイン</a>
               )
               : <NavAuth myHref={routes.my.href()} />}
           </nav>
         </header>
         <main mix={[bandStyle, mainStyle]}>{handle.props.children}</main>
-        <footer mix={[bandStyle, footerStyle]}>
-          <p>
-            Built with <a href="https://remix.run">Remix v3</a> on{" "}
-            <a href="https://deno.com">Deno</a>.
+        <footer mix={footerStyle}>
+          <div mix={footerBrandStyle}>
+            <img
+              src={`${base}/static/img/logo.webp`}
+              alt="埼玉県立浦和高等学校同窓会"
+              width="300"
+              height="88"
+            />
+          </div>
+          <p mix={copyrightStyle}>
+            ©2025 Urawa High School Alumni Association
           </p>
         </footer>
       </>
@@ -393,10 +353,19 @@ const headerStyle = css({
 });
 
 const brandStyle = css({
-  fontWeight: 700,
-  fontSize: "1.1rem",
-  textDecoration: "none",
-  color: color.fg,
+  display: "block",
+  "& img": { display: "block", width: "min(22rem, 70vw)", height: "auto" },
+});
+
+/** 試験運用中の帯。全ページの一番上に出す。 */
+const trialStyle = css({
+  margin: 0,
+  padding: "0.5rem 1rem",
+  textAlign: "center",
+  fontSize: "0.9rem",
+  background: "#fff4d6",
+  color: "#6b4e00",
+  borderBottom: "1px solid #f0d58a",
 });
 
 const navStyle = css({
@@ -405,23 +374,31 @@ const navStyle = css({
   gap: "1rem",
 });
 
-/** Styled to sit among the nav's links rather than shout over them. */
-const helperButtonStyle = css({
-  font: "inherit",
-  cursor: "pointer",
-  padding: "0 0.6rem",
-  border: `1px solid ${color.border}`,
-  borderRadius: "999px",
-  background: "transparent",
-  color: color.fg,
-  "&:hover": { borderColor: color.accent, color: color.accent },
-});
-
 const mainStyle = css({ paddingBlock: "2.5rem" });
 
+/** 現行サイトと同じ、校舎の写真を暗く敷いた帯。 */
 const footerStyle = css({
-  paddingBlock: "2rem",
-  borderTop: `1px solid ${color.border}`,
-  color: color.muted,
-  fontSize: "0.9rem",
+  marginTop: "4rem",
+  color: "#fff",
+  background:
+    `linear-gradient(rgba(70, 82, 96, 0.85), rgba(70, 82, 96, 0.85)), url(${base}/static/img/footer.webp) center / cover`,
+});
+
+const footerBrandStyle = css({
+  display: "flex",
+  justifyContent: "center",
+  paddingBlock: "5rem",
+  "& img": {
+    width: "min(18rem, 70vw)",
+    height: "auto",
+    filter: "invert(1)",
+  },
+});
+
+const copyrightStyle = css({
+  margin: 0,
+  padding: "0.6rem",
+  textAlign: "center",
+  fontSize: "0.8rem",
+  background: "#3f3f3f",
 });

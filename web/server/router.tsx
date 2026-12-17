@@ -41,6 +41,7 @@ import { routes } from "../client/routes.ts";
 import { blogController } from "./blog/mod.tsx"; // [feature:blog]
 import * as Fullscreen from "../client/pages/fullscreen.tsx"; // [feature:fullscreen]
 import * as Home from "../client/pages/index.tsx";
+import { aboutPages } from "../client/pages/about/pages.tsx";
 import * as Showcase from "../client/pages/showcase.tsx"; // [feature:showcase]
 import * as Spa from "../client/pages/spa.tsx"; // [feature:spa]
 import { versions } from "./versions.ts"; // [feature:showcase]
@@ -223,6 +224,18 @@ const spa = createController(routes.spa, {
 });
 
 router.map(routes, top);
+router.map(
+  routes.about,
+  createController(routes.about, {
+    actions: {
+      message: pageAction(routes.about.message, aboutPages.message),
+      overview: pageAction(routes.about.overview, aboutPages.overview),
+      member: pageAction(routes.about.member, aboutPages.member),
+      branch: pageAction(routes.about.branch, aboutPages.branch),
+      history: pageAction(routes.about.history, aboutPages.history),
+    },
+  }),
+);
 // [feature:spa]
 router.map(routes.spa, spa);
 // [feature:blog] Both blog routes at once: the listing, and one article.
@@ -255,6 +268,9 @@ router.get(
  */
 export const entryPoints: readonly string[] = [
   "/",
+  // [feature:signin] The sign-in island links here from script only (the IdP redirects back to
+  // it), so a link-following crawl would never write it.
+  "/my",
   ...ogPaths(),
   "/sw.js", // [feature:push]
   // [feature:helper] The chat's chunk is only named by an attribute on the help button, which a
