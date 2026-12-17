@@ -1,0 +1,15 @@
+DROP TABLE IF EXISTS audit_logs;
+DROP TABLE IF EXISTS signing_keys;
+DROP TABLE IF EXISTS request_object_jtis;
+DROP TABLE IF EXISTS refresh_tokens;
+DROP TABLE IF EXISTS authorization_codes;
+DROP TABLE IF EXISTS consents;
+DROP TABLE IF EXISTS subjects;
+DROP TABLE IF EXISTS clients;
+DROP TABLE IF EXISTS sessions;
+DROP TABLE IF EXISTS webauthn_challenges;
+DROP TABLE IF EXISTS email_tokens;
+DROP TABLE IF EXISTS federated_identities;
+DROP TABLE IF EXISTS passkeys;
+DROP TABLE IF EXISTS idp_admins;
+DROP TABLE IF EXISTS accounts;
