@@ -38,6 +38,9 @@ export const routes = route(base, {
   my: get("/my"),
   // 招待 URL を開いた人のページ（?t=トークン&from=招待した人）
   invite: get("/invite"),
+  // 団体の一覧と、一つの団体（?id=）。静的に書き出すので id はクエリで渡す。
+  groups: get("/groups"),
+  group: get("/group"),
   // [feature:fullscreen]
   fullscreen: get("/fullscreen"),
   // [feature:showcase]
@@ -63,6 +66,22 @@ export const routes = route(base, {
       me: get("/me"),
       /** 会員が一人もいないときだけ、自分を最初の会員にする */
       bootstrap: post("/bootstrap"),
+    }),
+    members: route("members", { list: get("/") }),
+    groups: route("groups", {
+      list: get("/"),
+      create: post("/"),
+      show: get("/:id"),
+      update: post("/:id/update"),
+      join: post("/:id/join"),
+      leave: post("/:id/leave"),
+      addMember: post("/:id/members"),
+      removeMember: post("/:id/members/:memberId/remove"),
+      setRole: post("/:id/members/:memberId/role"),
+      nickname: post("/:id/nickname"),
+      posts: get("/:id/posts"),
+      createPost: post("/:id/posts"),
+      deletePost: post("/:id/posts/:postId/delete"),
     }),
     invitations: route("invitations", {
       list: get("/"),
