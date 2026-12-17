@@ -19,7 +19,13 @@ export default defineConfig((ctx) => ({
       htmlHandling: "auto-trailing-slash",
       notFoundHandling: "none",
       // Only these reach the Worker; every other path is a static file.
-      runWorkerFirst: ["/api/*", "/.well-known/jwks.json"],
+      runWorkerFirst: [
+        "/api/*",
+        "/mcp",
+        "/.well-known/jwks.json",
+        "/.well-known/oauth-protected-resource",
+        "/.well-known/oauth-protected-resource/*",
+      ],
     },
     // beta.urako.jp は外部 DNS のまま、kbn.one ゾーンの Cloudflare for SaaS カスタムホスト名
     // として受け、そのゾーン上のルートでこの Worker に届ける（id.urako.jp と同じ方式）。

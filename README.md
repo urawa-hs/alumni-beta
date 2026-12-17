@@ -13,6 +13,17 @@
   [docs/data-model.md](docs/data-model.md)、[docs/access-control.md](docs/access-control.md)
   （前の設計セッションのもの。名簿まわりは後日、団体・掲示板・記事は今回の要件で作り直す）
 
+## 手元のエージェントから記事を提案する（remote MCP）
+
+MCP サーバの URL は `https://beta.urako.jp/mcp`。認可は id.urako.jp（OAuth
+2.1、PKCE、 DCR/CIMD 対応）で、会員として登録済みの人だけが使える。ツール:
+
+- `propose_article` —
+  お知らせの記事を提案する（ホームページ委員会の承認後に公開）
+- `list_my_proposals` / `get_proposal` / `comment_on_proposal` —
+  自分の提案の状況と、委員会とのやりとり
+- `list_news` — 公開中のお知らせ
+
 テンプレートの init 手順は [TEMPLATE.md](./TEMPLATE.md)、開発のルールは
 [CLAUDE.md](./CLAUDE.md)。
 

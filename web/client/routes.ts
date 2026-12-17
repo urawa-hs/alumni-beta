@@ -63,6 +63,10 @@ export const routes = route(base, {
   }),
   // [feature:server-send] RP public JWKS — lets the IdP verify our `private_key_jwt` assertions.
   jwks: get("/.well-known/jwks.json"),
+  // Remote MCP（server/controllers/mcp.ts）と、その保護リソースのメタデータ（RFC 9728）
+  mcp: post("/mcp"),
+  oauthResource: get("/.well-known/oauth-protected-resource"),
+  oauthResourceMcp: get("/.well-known/oauth-protected-resource/mcp"),
   api: route("api", {
     // ログインと会員（server/controllers/api/members.ts）
     account: route("account", {

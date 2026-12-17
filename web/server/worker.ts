@@ -30,6 +30,7 @@ import {
 import { notifyAction } from "./controllers/api/notify.ts"; // [feature:server-send]
 import { tursoAction } from "./controllers/api/turso.ts"; // [feature:turso]
 import { jwksAction } from "./controllers/well_known.ts"; // [feature:server-send]
+import { mcpHandler, protectedResourceMetadata } from "./controllers/mcp.ts";
 import { copDenied, problem } from "./lib/problem.ts";
 
 // `router.tsx` augments `RouterTypes` project-wide so every controller sees `context.render`. None
@@ -43,6 +44,15 @@ const router = createRouter({
 });
 
 router.get(routes.jwks, jwksAction.handler as never);
+router.post(routes.mcp, ({ request }) => mcpHandler(request));
+router.get(
+  routes.oauthResource,
+  ({ request }) => protectedResourceMetadata(request),
+);
+router.get(
+  routes.oauthResourceMcp,
+  ({ request }) => protectedResourceMetadata(request),
+);
 
 router.map(
   routes.api,
