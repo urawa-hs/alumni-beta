@@ -6,6 +6,7 @@
 import { css, type Handle } from "@remix-run/component";
 
 import { base } from "../base.ts";
+import { NewsList } from "../islands/news_list.tsx";
 import { routes } from "../routes.ts";
 import { sectionHeadingStyle } from "../theme.ts";
 import { color } from "../tokens.ts";
@@ -56,7 +57,10 @@ export default function Home(_handle: Handle) {
 
       <section mix={sectionStyle}>
         <h2 mix={sectionHeadingStyle}>News</h2>
-        <p mix={emptyStyle}>お知らせはまだありません。</p>
+        <NewsList limit={5} />
+        <p mix={moreStyle}>
+          <a href={routes.news.href()}>All News</a>
+        </p>
       </section>
 
       <section mix={sectionStyle}>
@@ -123,7 +127,7 @@ const linkListStyle = css({
 
 const sectionStyle = css({ marginBlock: "3rem" });
 
-const emptyStyle = css({ color: color.muted });
+const moreStyle = css({ textAlign: "right", marginTop: "0.5rem" });
 
 const cardsStyle = css({
   listStyle: "none",
