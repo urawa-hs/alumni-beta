@@ -47,13 +47,26 @@ import * as Spa from "../client/pages/spa.tsx"; // [feature:spa]
 import { versions } from "./versions.ts"; // [feature:showcase]
 import * as Hydration from "../client/pages/hydration.tsx";
 import * as My from "../client/pages/my.tsx";
+import * as Invite from "../client/pages/invite.tsx";
 
 // [feature:protected-api] / [feature:server-send] / [feature:turso]: the server API.
 import { apiController } from "./controllers/api/controller.ts";
+import {
+  accountController,
+  invitationsController,
+} from "./controllers/api/members.ts";
 import { notifyAction } from "./controllers/api/notify.ts";
 import { tursoAction } from "./controllers/api/turso.ts";
 import { jwksAction } from "./controllers/well_known.ts";
 import { copDenied } from "./lib/problem.ts";
+import { createSqliteD1 } from "@kuboon/kv/d1Sqlite.ts";
+import { setDbProvider } from "./lib/db/mod.ts";
+
+// Deno（ローカル開発・テスト・静的ビルド）では D1 の代わりに node:sqlite を使う。
+// Workers は worker.ts から入るのでここを通らず、`DB` バインディングを使う。
+setDbProvider(() =>
+  createSqliteD1({ path: Deno.env.get("SQLITE_PATH") ?? ":memory:" })
+);
 
 /** Deploy path prefix. The build strips it back off when writing, so output lands at the root. */
 export { base };
@@ -152,6 +165,7 @@ const top = createController(routes, {
       ),
     hydration: pageAction(routes.hydration, Hydration),
     my: pageAction(routes.my, My),
+    invite: pageAction(routes.invite, Invite),
     jwks: jwksAction, // [feature:server-send]
   },
 });
@@ -242,6 +256,8 @@ router.map(routes.spa, spa);
 router.map(routes.blog, blogController);
 router.map(routes.api, api);
 router.map(routes.api.protected, apiController); // [feature:protected-api]
+router.map(routes.api.account, accountController);
+router.map(routes.api.invitations, invitationsController);
 
 router.get(`${base}/static/*path`, ({ request }) => staticFiles.fetch(request));
 router.get(`${assetsPath}/*path`, ({ request }) => assets.fetch(request));
@@ -271,6 +287,8 @@ export const entryPoints: readonly string[] = [
   // [feature:signin] The sign-in island links here from script only (the IdP redirects back to
   // it), so a link-following crawl would never write it.
   "/my",
+  // Reached only from an invitation URL.
+  "/invite",
   ...ogPaths(),
   "/sw.js", // [feature:push]
   // [feature:helper] The chat's chunk is only named by an attribute on the help button, which a

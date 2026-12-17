@@ -29,6 +29,9 @@ export default defineConfig((ctx) => ({
       : [triggers.fetch({ pattern: "beta.urako.jp/*", zone: "kbn.one" })],
     env: {
       IDP_ORIGIN: bindings.text("https://id.urako.jp"),
+      // 会員・招待・DPoP セッションの保存先（web/server/lib/db/mod.ts）。名前で書いているので、
+      // 最初のデプロイで作られ、テーブルは最初のリクエストで作られる。
+      DB: bindings.d1({ name: "alumni-beta" }),
       // [feature:server-send] Required, so a deploy without it fails rather than signing with a per-isolate key. The
       // `cloudflare` workflow generates it on the first deploy (`web/server/cf_secrets.ts`), and
       // the `rp-signing-key` workflow rotates it.

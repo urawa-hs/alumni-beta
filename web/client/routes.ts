@@ -36,6 +36,8 @@ export const routes = route(base, {
   hydration: get("/hydration"),
   // [feature:signin] (the push card on this page is [feature:push])
   my: get("/my"),
+  // 招待 URL を開いた人のページ（?t=トークン&from=招待した人）
+  invite: get("/invite"),
   // [feature:fullscreen]
   fullscreen: get("/fullscreen"),
   // [feature:showcase]
@@ -54,6 +56,22 @@ export const routes = route(base, {
   // [feature:server-send] RP public JWKS — lets the IdP verify our `private_key_jwt` assertions.
   jwks: get("/.well-known/jwks.json"),
   api: route("api", {
+    // ログインと会員（server/controllers/api/members.ts）
+    account: route("account", {
+      /** IdP の署名付き JWT を渡して、このアプリのセッションにユーザー ID を記録する */
+      session: post("/session"),
+      me: get("/me"),
+      /** 会員が一人もいないときだけ、自分を最初の会員にする */
+      bootstrap: post("/bootstrap"),
+    }),
+    invitations: route("invitations", {
+      list: get("/"),
+      create: post("/"),
+      /** 招待 URL を開いた人向け（ログイン不要） */
+      lookup: get("/lookup"),
+      accept: post("/accept"),
+      revoke: post("/:id/revoke"),
+    }),
     // [feature:server-send] Server-initiated push fan-out (delegates to the IdP). Not DPoP-protected.
     notify: post("/notify"),
     // [feature:turso] Turso (libSQL) + @remix-run/data-table sample.
