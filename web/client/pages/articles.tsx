@@ -37,6 +37,7 @@ export const ProposePage: PageModule = {
   title: `記事の提案 — ${SITE}`,
   description: "お知らせに載せる記事を提案する。",
   hydrate: true,
+  members: true,
   default: (_handle: Handle) => () => <Proposal />,
 };
 
@@ -44,5 +45,6 @@ export const CommitteePage: PageModule = {
   title: `ホームページ委員会 — ${SITE}`,
   description: "記事の提案を吟味するホームページ委員会のページ。",
   hydrate: true,
+  members: true,
   default: (_handle: Handle) => () => <Committee />,
 };
