@@ -53,7 +53,7 @@ export const NavAuth = clientEntry(
       if (!sessionStore.ready) {
         return (
           <button type="button" mix={actionStyle} disabled>
-            Sign In
+            ログイン
           </button>
         );
       }
@@ -69,7 +69,7 @@ export const NavAuth = clientEntry(
           type="button"
           mix={[actionStyle, primaryStyle, on("click", onSigninClick)]}
         >
-          Sign In
+          ログイン
         </button>
       );
     };

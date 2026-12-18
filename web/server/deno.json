@@ -34,7 +34,8 @@
           "RP_ORIGIN",
           "RP_SIGNING_KEY_JWK",
           "TURSO_DATABASE_URL",
-          "TURSO_AUTH_TOKEN"
+          "TURSO_AUTH_TOKEN",
+          "SQLITE_PATH"
         ]
       },
       "import": true
@@ -50,7 +51,8 @@
           "RP_ORIGIN",
           "RP_SIGNING_KEY_JWK",
           "TURSO_DATABASE_URL",
-          "TURSO_AUTH_TOKEN"
+          "TURSO_AUTH_TOKEN",
+          "SQLITE_PATH"
         ],
         "ignore": [
           "BASE_URL",

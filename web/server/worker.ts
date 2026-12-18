@@ -14,6 +14,10 @@ import { createController, createRouter } from "@remix-run/fetch-router";
 
 import { routes } from "../client/routes.ts";
 import { apiController } from "./controllers/api/controller.ts"; // [feature:protected-api]
+import {
+  accountController,
+  invitationsController,
+} from "./controllers/api/members.ts";
 import { notifyAction } from "./controllers/api/notify.ts"; // [feature:server-send]
 import { tursoAction } from "./controllers/api/turso.ts"; // [feature:turso]
 import { jwksAction } from "./controllers/well_known.ts"; // [feature:server-send]
@@ -41,5 +45,7 @@ router.map(
   }) as never,
 );
 router.map(routes.api.protected, apiController as never);
+router.map(routes.api.account, accountController as never);
+router.map(routes.api.invitations, invitationsController as never);
 
 export default { fetch: (request: Request) => router.fetch(request) };
