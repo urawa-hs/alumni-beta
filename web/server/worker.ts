@@ -18,6 +18,10 @@ import {
   accountController,
   invitationsController,
 } from "./controllers/api/members.ts";
+import {
+  groupsController,
+  membersDirectoryController,
+} from "./controllers/api/groups.ts";
 import { notifyAction } from "./controllers/api/notify.ts"; // [feature:server-send]
 import { tursoAction } from "./controllers/api/turso.ts"; // [feature:turso]
 import { jwksAction } from "./controllers/well_known.ts"; // [feature:server-send]
@@ -47,5 +51,7 @@ router.map(
 router.map(routes.api.protected, apiController as never);
 router.map(routes.api.account, accountController as never);
 router.map(routes.api.invitations, invitationsController as never);
+router.map(routes.api.groups, groupsController as never);
+router.map(routes.api.members, membersDirectoryController as never);
 
 export default { fetch: (request: Request) => router.fetch(request) };

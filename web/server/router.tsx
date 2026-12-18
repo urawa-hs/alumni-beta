@@ -48,6 +48,8 @@ import { versions } from "./versions.ts"; // [feature:showcase]
 import * as Hydration from "../client/pages/hydration.tsx";
 import * as My from "../client/pages/my.tsx";
 import * as Invite from "../client/pages/invite.tsx";
+import * as Groups from "../client/pages/groups.tsx";
+import * as GroupPage from "../client/pages/group.tsx";
 
 // [feature:protected-api] / [feature:server-send] / [feature:turso]: the server API.
 import { apiController } from "./controllers/api/controller.ts";
@@ -55,6 +57,10 @@ import {
   accountController,
   invitationsController,
 } from "./controllers/api/members.ts";
+import {
+  groupsController,
+  membersDirectoryController,
+} from "./controllers/api/groups.ts";
 import { notifyAction } from "./controllers/api/notify.ts";
 import { tursoAction } from "./controllers/api/turso.ts";
 import { jwksAction } from "./controllers/well_known.ts";
@@ -166,6 +172,8 @@ const top = createController(routes, {
     hydration: pageAction(routes.hydration, Hydration),
     my: pageAction(routes.my, My),
     invite: pageAction(routes.invite, Invite),
+    groups: pageAction(routes.groups, Groups),
+    group: pageAction(routes.group, GroupPage),
     jwks: jwksAction, // [feature:server-send]
   },
 });
@@ -258,6 +266,8 @@ router.map(routes.api, api);
 router.map(routes.api.protected, apiController); // [feature:protected-api]
 router.map(routes.api.account, accountController);
 router.map(routes.api.invitations, invitationsController);
+router.map(routes.api.groups, groupsController);
+router.map(routes.api.members, membersDirectoryController);
 
 router.get(`${base}/static/*path`, ({ request }) => staticFiles.fetch(request));
 router.get(`${assetsPath}/*path`, ({ request }) => assets.fetch(request));
@@ -289,6 +299,9 @@ export const entryPoints: readonly string[] = [
   "/my",
   // Reached only from an invitation URL.
   "/invite",
+  // Linked from islands only.
+  "/groups",
+  "/group",
   ...ogPaths(),
   "/sw.js", // [feature:push]
   // [feature:helper] The chat's chunk is only named by an attribute on the help button, which a

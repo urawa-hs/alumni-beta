@@ -297,6 +297,9 @@ export function Shell(handle: Handle<ShellProps>) {
             />
           </a>
           <nav mix={navStyle}>
+            <a href={routes.groups.href()} data-rmx-document={document}>
+              団体
+            </a>
             {/* [feature:signin] */}
             {handle.props.documentLinks
               ? (
