@@ -328,6 +328,8 @@ export const entryPoints: readonly string[] = [
   "/article",
   "/propose",
   "/committee",
+  // Named only from CSS (the footer background), which the crawl does not read.
+  "/static/img/footer.webp",
   ...ogPaths(),
   "/sw.js", // [feature:push]
   // [feature:helper] The chat's chunk is only named by an attribute on the help button, which a
