@@ -14,6 +14,10 @@ export default defineConfig((ctx) => ({
   worker: {
     name: "alumni-beta",
     compatibilityDate: "2026-10-01",
+    // id.urako.jp も同じ kbn.one ゾーンのカスタムホスト名なので、既定ではこの Worker からの
+    // fetch がゾーンのオリジン側へ回り、IdP の Worker に届かずタイムアウトする（JWKS が取れず
+    // ログインも MCP も通らない）。公開インターネット経由で送らせて、外からと同じ経路にする。
+    compatibilityFlags: ["global_fetch_strictly_public"],
     entrypoint: "./web/worker-dist/worker.js",
     assets: {
       htmlHandling: "auto-trailing-slash",
