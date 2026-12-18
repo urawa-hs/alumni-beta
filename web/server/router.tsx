@@ -75,6 +75,7 @@ import {
 import { notifyAction } from "./controllers/api/notify.ts";
 import { tursoAction } from "./controllers/api/turso.ts";
 import { jwksAction } from "./controllers/well_known.ts";
+import { mcpHandler, protectedResourceMetadata } from "./controllers/mcp.ts";
 import { copDenied } from "./lib/problem.ts";
 import { createSqliteD1 } from "@kuboon/kv/d1Sqlite.ts";
 import { setDbProvider } from "./lib/db/mod.ts";
@@ -190,6 +191,9 @@ const top = createController(routes, {
     propose: pageAction(routes.propose, ProposePage),
     committee: pageAction(routes.committee, CommitteePage),
     jwks: jwksAction, // [feature:server-send]
+    mcp: ({ request }) => mcpHandler(request),
+    oauthResource: ({ request }) => protectedResourceMetadata(request),
+    oauthResourceMcp: ({ request }) => protectedResourceMetadata(request),
   },
 });
 
