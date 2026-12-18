@@ -64,4 +64,46 @@ CREATE TABLE IF NOT EXISTS posts (
   deleted_at  INTEGER
 );
 CREATE INDEX IF NOT EXISTS posts_group ON posts(group_id, created_at);
+
+-- サイト全体の設定（例: committee_group_id = ホームページ委員会の団体）。
+CREATE TABLE IF NOT EXISTS site_settings (
+  key         TEXT PRIMARY KEY,
+  value       TEXT NOT NULL,
+  updated_by  TEXT REFERENCES members(id),
+  updated_at  INTEGER NOT NULL
+);
+
+-- 記事（お知らせ）。会員が提案し、ホームページ委員会が吟味して承認すると公開される。
+-- visibility: public = 誰でも読める / members = 会員だけ
+-- status: proposed（提案中）→ published（承認・公開）または rejected（見送り）。
+--         公開を取り下げると withdrawn。
+-- source: web = サイトから / mcp = 手元のエージェントから（remote MCP）
+CREATE TABLE IF NOT EXISTS articles (
+  id            TEXT PRIMARY KEY,
+  title         TEXT NOT NULL,
+  body          TEXT NOT NULL,
+  visibility    TEXT NOT NULL CHECK (visibility IN ('public','members')),
+  status        TEXT NOT NULL DEFAULT 'proposed'
+                CHECK (status IN ('proposed','published','rejected','withdrawn')),
+  source        TEXT NOT NULL DEFAULT 'web' CHECK (source IN ('web','mcp')),
+  proposed_by   TEXT NOT NULL REFERENCES members(id),
+  created_at    INTEGER NOT NULL,
+  updated_at    INTEGER NOT NULL,
+  reviewed_by   TEXT REFERENCES members(id),
+  reviewed_at   INTEGER,
+  review_note   TEXT,
+  published_at  INTEGER
+);
+CREATE INDEX IF NOT EXISTS articles_status ON articles(status, published_at);
+CREATE INDEX IF NOT EXISTS articles_proposer ON articles(proposed_by, created_at);
+
+-- 提案への意見（委員会の吟味のやりとり）。提案した人と委員が書ける。
+CREATE TABLE IF NOT EXISTS article_comments (
+  id          TEXT PRIMARY KEY,
+  article_id  TEXT NOT NULL REFERENCES articles(id),
+  member_id   TEXT NOT NULL REFERENCES members(id),
+  body        TEXT NOT NULL,
+  created_at  INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS article_comments_article ON article_comments(article_id, created_at);
 `;

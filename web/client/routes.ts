@@ -41,6 +41,11 @@ export const routes = route(base, {
   // 団体の一覧と、一つの団体（?id=）。静的に書き出すので id はクエリで渡す。
   groups: get("/groups"),
   group: get("/group"),
+  // お知らせ（記事）: 一覧、一つ（?id=）、提案、ホームページ委員会
+  news: get("/news"),
+  article: get("/article"),
+  propose: get("/propose"),
+  committee: get("/committee"),
   // [feature:fullscreen]
   fullscreen: get("/fullscreen"),
   // [feature:showcase]
@@ -68,6 +73,26 @@ export const routes = route(base, {
       bootstrap: post("/bootstrap"),
     }),
     members: route("members", { list: get("/") }),
+    // 公開中の public 記事（ログイン不要）
+    news: route("news", { list: get("/"), show: get("/:id") }),
+    // 会員向けの記事 API
+    articles: route("articles", {
+      published: get("/published"),
+      publishedOne: get("/published/:id"),
+      propose: post("/"),
+      mine: get("/mine"),
+      show: get("/:id"),
+      edit: post("/:id/edit"),
+      comment: post("/:id/comments"),
+    }),
+    // ホームページ委員会
+    committee: route("committee", {
+      status: get("/"),
+      designate: post("/designate"),
+      list: get("/articles"),
+      review: post("/articles/:id/review"),
+      withdraw: post("/articles/:id/withdraw"),
+    }),
     groups: route("groups", {
       list: get("/"),
       create: post("/"),

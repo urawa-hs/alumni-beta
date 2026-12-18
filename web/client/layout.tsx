@@ -297,6 +297,9 @@ export function Shell(handle: Handle<ShellProps>) {
             />
           </a>
           <nav mix={navStyle}>
+            <a href={routes.news.href()} data-rmx-document={document}>
+              お知らせ
+            </a>
             <a href={routes.groups.href()} data-rmx-document={document}>
               団体
             </a>

@@ -222,6 +222,14 @@ export const MemberCard = clientEntry(
             </span>
           </p>
 
+          <p>
+            <a href={routes.propose.href()}>記事を提案する</a>
+            {" ・ "}
+            <a href={routes.committee.href()}>ホームページ委員会</a>
+            {" ・ "}
+            <a href={routes.groups.href()}>団体</a>
+          </p>
+
           <h3>招待する</h3>
           <p>
             招待する人の氏名を入れると、その人専用の招待 URL ができます。URL

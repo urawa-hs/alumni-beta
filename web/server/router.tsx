@@ -50,6 +50,12 @@ import * as My from "../client/pages/my.tsx";
 import * as Invite from "../client/pages/invite.tsx";
 import * as Groups from "../client/pages/groups.tsx";
 import * as GroupPage from "../client/pages/group.tsx";
+import {
+  ArticlePage,
+  CommitteePage,
+  NewsPage,
+  ProposePage,
+} from "../client/pages/articles.tsx";
 
 // [feature:protected-api] / [feature:server-send] / [feature:turso]: the server API.
 import { apiController } from "./controllers/api/controller.ts";
@@ -61,6 +67,11 @@ import {
   groupsController,
   membersDirectoryController,
 } from "./controllers/api/groups.ts";
+import {
+  articlesController,
+  committeeController,
+  newsController,
+} from "./controllers/api/articles.ts";
 import { notifyAction } from "./controllers/api/notify.ts";
 import { tursoAction } from "./controllers/api/turso.ts";
 import { jwksAction } from "./controllers/well_known.ts";
@@ -174,6 +185,10 @@ const top = createController(routes, {
     invite: pageAction(routes.invite, Invite),
     groups: pageAction(routes.groups, Groups),
     group: pageAction(routes.group, GroupPage),
+    news: pageAction(routes.news, NewsPage),
+    article: pageAction(routes.article, ArticlePage),
+    propose: pageAction(routes.propose, ProposePage),
+    committee: pageAction(routes.committee, CommitteePage),
     jwks: jwksAction, // [feature:server-send]
   },
 });
@@ -268,6 +283,9 @@ router.map(routes.api.account, accountController);
 router.map(routes.api.invitations, invitationsController);
 router.map(routes.api.groups, groupsController);
 router.map(routes.api.members, membersDirectoryController);
+router.map(routes.api.news, newsController);
+router.map(routes.api.articles, articlesController);
+router.map(routes.api.committee, committeeController);
 
 router.get(`${base}/static/*path`, ({ request }) => staticFiles.fetch(request));
 router.get(`${assetsPath}/*path`, ({ request }) => assets.fetch(request));
@@ -302,6 +320,10 @@ export const entryPoints: readonly string[] = [
   // Linked from islands only.
   "/groups",
   "/group",
+  "/news",
+  "/article",
+  "/propose",
+  "/committee",
   ...ogPaths(),
   "/sw.js", // [feature:push]
   // [feature:helper] The chat's chunk is only named by an attribute on the help button, which a
