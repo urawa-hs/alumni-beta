@@ -1,15 +1,15 @@
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import router from "./router.tsx";
 
-Deno.test("GET / returns the shell with nav links and the runtime script", async () => {
+Deno.test("GET / returns the shell with the about links and the runtime script", async () => {
   const res = await router.fetch(new Request("http://x/"));
   assertEquals(res.status, 200);
   assertStringIncludes(res.headers.get("content-type") ?? "", "text/html");
   const html = await res.text();
   assertStringIncludes(html, "<!DOCTYPE html>");
-  assertStringIncludes(html, "Remix3 on Deno Template");
-  assertStringIncludes(html, "kuboon.github.io/deno-remix-tmpl");
-  assertStringIncludes(html, 'href="/hydration"');
+  assertStringIncludes(html, "埼玉県立浦和高等学校同窓会");
+  assertStringIncludes(html, "現在試験運用中です");
+  assertStringIncludes(html, 'href="/about/message"');
   assertStringIncludes(html, '<script type="module" src="/assets/hydration');
   // Soft navigation is the runtime's default now; no frame target attributes.
   assert(!html.includes("rmx-target"));
@@ -29,22 +29,7 @@ Deno.test("GET /my embeds idp-origin meta", async () => {
   assertEquals(res.status, 200);
   const html = await res.text();
   assertStringIncludes(html, '<meta name="idp-origin"');
-  assertStringIncludes(html, "https://id.kbn.one");
-});
-
-Deno.test("GET /my has a デモ panel holding 状態, 仕組み and the server send controls", async () => {
-  const res = await router.fetch(new Request("http://x/my"));
-  const html = await res.text();
-  const demo = html.slice(html.indexOf("<h2>デモ</h2>"));
-  assertStringIncludes(demo, "<h3>状態</h3>");
-  assertStringIncludes(demo, "DPoP thumbprint");
-  assertStringIncludes(demo, "仕組み");
-  assertStringIncludes(demo, 'aria-label="バッジ数"');
-  assertStringIncludes(demo, "サーバーから送信");
-  // The push card keeps its own controls but no longer carries the demo ones.
-  const before = html.slice(0, html.indexOf("<h2>デモ</h2>"));
-  assert(!before.includes("バッジ数"));
-  assert(!before.includes("<h2>状態</h2>"));
+  assertStringIncludes(html, "https://id.urako.jp");
 });
 
 Deno.test("GET /sw.js serves the worker with a root scope", async () => {
@@ -151,3 +136,11 @@ Deno.test("non-HTML responses carry no CSP", async () => {
   assertEquals(res.headers.get("content-security-policy"), null);
   await res.body?.cancel();
 });
+
+for (const page of ["message", "overview", "member", "branch", "history"]) {
+  Deno.test(`GET /about/${page} renders`, async () => {
+    const res = await router.fetch(new Request(`http://x/about/${page}`));
+    assertEquals(res.status, 200);
+    assertStringIncludes(await res.text(), "埼玉県立浦和高等学校同窓会");
+  });
+}

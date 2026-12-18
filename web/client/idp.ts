@@ -5,4 +5,4 @@
  * session from `${IDP_ORIGIN}/session` using DPoP-bound requests.
  */
 
-export const IDP_ORIGIN = "https://id.kbn.one";
+export const IDP_ORIGIN = "https://id.urako.jp";

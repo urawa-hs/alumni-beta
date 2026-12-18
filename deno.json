@@ -22,7 +22,7 @@
       "read": true,
       "env": true,
       "net": [
-        "id.kbn.one",
+        "id.urako.jp",
         "localhost",
         "127.0.0.1"
       ],

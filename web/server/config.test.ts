@@ -27,7 +27,7 @@ Deno.test("loadConfig: env の値をそのまま反映する", () => {
 
 Deno.test("loadConfig: 空の env はデフォルトにフォールバックする", () => {
   const config = loadConfig({});
-  assertEquals(config.idpOrigin, "https://id.kbn.one");
+  assertEquals(config.idpOrigin, "https://id.urako.jp");
   assertEquals(config.rpOrigin, "");
   assertEquals(config.rpSigningKeyJwk, "");
   assertEquals(config.tursoDatabaseUrl, "");

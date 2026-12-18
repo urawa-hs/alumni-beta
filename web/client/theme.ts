@@ -159,3 +159,18 @@ export const alertStyle = css({
   '&[data-kind="warning"]': { borderInlineStartColor: "#d97706" },
   '&[data-kind="error"]': { borderInlineStartColor: "#dc2626" },
 });
+
+/**
+ * 節の見出し: 現行サイトの「About」「News」のような、下線付きの欧文見出し。
+ * トップページと紹介ページで使う。
+ */
+export const sectionHeadingStyle = css({
+  fontFamily:
+    '"Cormorant Garamond", "Times New Roman", "Hiragino Mincho ProN", serif',
+  fontWeight: 500,
+  fontSize: "1.9rem",
+  letterSpacing: "0.02em",
+  paddingBottom: "0.3rem",
+  borderBottom: `1px solid ${color.muted}`,
+  marginBlock: "0 1rem",
+});
