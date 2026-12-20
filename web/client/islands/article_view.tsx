@@ -39,7 +39,7 @@ export const ArticleView = clientEntry(
       });
     };
 
-    if (typeof document !== "undefined") {
+    handle.queueTask(() => {
       id = new URLSearchParams(globalThis.location.search).get("id") ?? "";
       void (async () => {
         try {
@@ -61,7 +61,7 @@ export const ArticleView = clientEntry(
       sessionStore.addEventListener("change", () => {
         if (state !== "found") tryMember();
       }, { signal: handle.signal });
-    }
+    });
 
     return () => {
       if (state === "loading") return <p mix={metaStyle}>読み込み中…</p>;

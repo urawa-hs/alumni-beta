@@ -7,16 +7,15 @@
 import { type Handle, on, type RemixNode } from "@remix-run/component";
 
 import { routes } from "../routes.ts";
-import { sessionStore } from "../session.ts";
+import { connectSession, sessionStore } from "../session.ts";
+
+const signIn = () => sessionStore.signIn();
 import { actionStyle, cardStyle, primaryStyle } from "../theme.ts";
 
 export function MembersOnly(handle: Handle<{ children: RemixNode }>) {
-  if (typeof document !== "undefined") {
-    sessionStore.addEventListener("change", () => handle.update(), {
-      signal: handle.signal,
-    });
-  }
+  const session = connectSession(handle);
   return () => {
+    const sessionStore = session();
     if (!sessionStore.ready) return <p>読み込み中…</p>;
     if (sessionStore.userId === null) {
       return (
@@ -27,7 +26,7 @@ export function MembersOnly(handle: Handle<{ children: RemixNode }>) {
             mix={[
               actionStyle,
               primaryStyle,
-              on("click", () => sessionStore.signIn()),
+              on("click", () => signIn()),
             ]}
           >
             id.urako.jp でログイン

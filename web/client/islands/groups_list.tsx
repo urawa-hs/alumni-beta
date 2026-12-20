@@ -5,7 +5,7 @@
 import { clientEntry, type Handle, on } from "@remix-run/component";
 
 import { routes } from "../routes.ts";
-import { sessionStore } from "../session.ts";
+import { connectSession, sessionStore } from "../session.ts";
 import {
   actionStyle,
   alertStyle,
@@ -43,17 +43,13 @@ export const GroupsList = clientEntry(
       handle.update();
     };
 
-    if (typeof document !== "undefined") {
-      sessionStore.addEventListener("change", () => {
-        const id = sessionStore.member?.id ?? null;
-        if (id && id !== loadedFor) {
-          loadedFor = id;
-          void load();
-        }
-        handle.update();
-      }, { signal: handle.signal });
-      void sessionStore.load();
-    }
+    connectSession(handle, () => {
+      const id = sessionStore.member?.id ?? null;
+      if (id && id !== loadedFor) {
+        loadedFor = id;
+        void load();
+      }
+    });
 
     const onCreate = (event: SubmitEvent) => {
       event.preventDefault();

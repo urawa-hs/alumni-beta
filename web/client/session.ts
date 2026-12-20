@@ -15,7 +15,7 @@
  */
 
 import { init } from "@kuboon/dpop";
-import { TypedEventTarget } from "@remix-run/component";
+import { type Handle, TypedEventTarget } from "@remix-run/component";
 
 import { IDP_ORIGIN } from "./idp.ts";
 import { routes } from "./routes.ts";
@@ -189,3 +189,59 @@ class DpopSessionStore extends TypedEventTarget<SessionEventMap> {
 }
 
 export const sessionStore: DpopSessionStore = new DpopSessionStore();
+
+/** 島から読むログイン状態。 */
+export interface SessionView {
+  readonly ready: boolean;
+  readonly userId: string | null;
+  readonly member: MemberInfo | null;
+  readonly canBootstrap: boolean;
+  readonly linked: boolean;
+}
+
+/** サーバーが HTML を描くときの状態。ブラウザでも、島の最初の描画はこれで描く。 */
+const SERVER_VIEW: SessionView = {
+  ready: false,
+  userId: null,
+  member: null,
+  canBootstrap: false,
+  linked: false,
+};
+
+/**
+ * 島をログイン状態につなぐ。
+ *
+ * 返す関数は、島の最初の描画（hydration）が済むまでは {@link SERVER_VIEW} を返し、済んだら
+ * `sessionStore` を返す。描画の中ではこの関数で状態を読むこと。
+ *
+ * `sessionStore` を描画で直接読んではいけない理由: ストアはページをまたいで生きているので、
+ * サイト内の移動（クライアント側のナビゲーション）で次のページの島が hydrate する時点では、
+ * もうログイン済みになっている。そのまま描くとサーバーの HTML（読み込み中）と食い違い、
+ * Hydration mismatch になる。
+ *
+ * 購読と `load()` は `handle.queueTask()` の中、つまり最初の描画がコミットされた後に行う
+ * （サーバーでは走らない）。`onChange` はつないだ直後に一度、その後は変化のたびに呼ぶ。
+ * ストアがすでに読み込み済みでも、一度は呼ばれる。
+ *
+ * @param handle 島（またはその中の部品）のハンドル
+ * @param onChange ログイン状態が変わったときにすること。再描画はこちらでする
+ * @returns 描画中に読むログイン状態
+ */
+export function connectSession(
+  // deno-lint-ignore no-explicit-any
+  handle: Handle<any, any>,
+  onChange?: () => void,
+): () => SessionView {
+  let connected = false;
+  handle.queueTask(() => {
+    connected = true;
+    const changed = () => {
+      onChange?.();
+      void handle.update();
+    };
+    sessionStore.addEventListener("change", changed, { signal: handle.signal });
+    changed();
+    void sessionStore.load();
+  });
+  return () => connected ? sessionStore : SERVER_VIEW;
+}

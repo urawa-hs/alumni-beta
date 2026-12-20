@@ -19,7 +19,7 @@ import {
 } from "@remix-run/component";
 
 import { IDP_ORIGIN } from "../idp.ts";
-import { sessionStore } from "../session.ts";
+import { connectSession, sessionStore } from "../session.ts";
 import { actionStyle, primaryStyle } from "../theme.ts";
 
 export interface NavAuthProps {
@@ -31,13 +31,9 @@ export interface NavAuthProps {
 export const NavAuth = clientEntry(
   import.meta.url,
   function NavAuth(handle: Handle<NavAuthProps>) {
-    if (typeof document !== "undefined") {
-      // Re-render whenever the shared session changes (sign-in/out anywhere).
-      sessionStore.addEventListener("change", () => handle.update(), {
-        signal: handle.signal,
-      });
-      void sessionStore.load();
-    }
+    // Re-render whenever the shared session changes (sign-in/out anywhere). The first render
+    // matches the server's, even after a client navigation — see `connectSession`.
+    const session = connectSession(handle);
 
     const onSigninClick = () => {
       const redirectUri =
@@ -50,14 +46,15 @@ export const NavAuth = clientEntry(
     };
 
     return () => {
-      if (!sessionStore.ready) {
+      const { ready, userId } = session();
+      if (!ready) {
         return (
           <button type="button" mix={actionStyle} disabled>
             ログイン
           </button>
         );
       }
-      if (sessionStore.userId !== null) {
+      if (userId !== null) {
         return (
           <a href={handle.props.myHref}>
             マイページ

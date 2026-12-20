@@ -11,7 +11,7 @@
 import { clientEntry, type Handle, on } from "@remix-run/component";
 
 import { routes } from "../routes.ts";
-import { sessionStore } from "../session.ts";
+import { connectSession, sessionStore } from "../session.ts";
 import { actionStyle, alertStyle, cardStyle, primaryStyle } from "../theme.ts";
 
 interface Lookup {
@@ -51,10 +51,24 @@ export const InviteCard = clientEntry(
       }
     };
 
-    if (typeof document !== "undefined") {
+    // IdP から戻ってきてログイン済み・未会員なら、そのまま招待を受ける。招待の確認と
+    // ログイン状態のどちらが先に揃っても試せるよう、両方から呼ぶ。
+    const maybeAccept = () => {
+      if (
+        !triedAccept && sessionStore.userId && sessionStore.linked &&
+        !sessionStore.member && lookup?.status === "pending"
+      ) {
+        triedAccept = true;
+        void accept();
+      }
+    };
+
+    // URL を読むのは、最初の描画（サーバーと同じ「招待」の見出し）が済んでから。
+    handle.queueTask(() => {
       const params = new URLSearchParams(globalThis.location.search);
       token = params.get("t") ?? "";
       fromHint = params.get("from") ?? "";
+      void handle.update();
 
       void (async () => {
         if (!token) {
@@ -69,28 +83,19 @@ export const InviteCard = clientEntry(
         );
         if (res.ok) {
           lookup = await res.json() as Lookup;
+          maybeAccept();
         } else {
           error = ((await res.json().catch(() => ({}))) as { detail?: string })
             .detail ?? "招待を確認できませんでした。";
         }
         handle.update();
       })();
+    });
 
-      sessionStore.addEventListener("change", () => {
-        // IdP から戻ってきてログイン済み・未会員なら、そのまま招待を受ける。
-        if (
-          !triedAccept && sessionStore.userId && sessionStore.linked &&
-          !sessionStore.member && lookup?.status === "pending"
-        ) {
-          triedAccept = true;
-          void accept();
-        }
-        handle.update();
-      }, { signal: handle.signal });
-      void sessionStore.load();
-    }
+    const session = connectSession(handle, maybeAccept);
 
     return () => {
+      const view = session();
       const inviter = lookup?.inviterName ?? fromHint;
       return (
         <section mix={cardStyle}>
@@ -122,10 +127,10 @@ export const InviteCard = clientEntry(
                 }[lookup.status]}
               </p>
             )
-            : sessionStore.member
+            : view.member
             ? (
               <p>
-                すでに会員です（{sessionStore.member.realName} さん）。{" "}
+                すでに会員です（{view.member.realName} さん）。{" "}
                 <a href={routes.my.href()}>マイページへ</a>
               </p>
             )
@@ -136,7 +141,7 @@ export const InviteCard = clientEntry(
                   登録には id.urako.jp（同窓会の会員
                   ID）でログインします。パスキーを作ると、次からは指紋や顔認証でログインできます。
                 </p>
-                {sessionStore.userId
+                {view.userId
                   ? (
                     <button
                       type="button"
@@ -153,7 +158,7 @@ export const InviteCard = clientEntry(
                   : (
                     <button
                       type="button"
-                      disabled={!sessionStore.ready}
+                      disabled={!view.ready}
                       mix={[
                         actionStyle,
                         primaryStyle,

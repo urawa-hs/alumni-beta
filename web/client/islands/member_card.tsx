@@ -13,7 +13,7 @@
 import { clientEntry, type Handle, on } from "@remix-run/component";
 
 import { routes } from "../routes.ts";
-import { sessionStore } from "../session.ts";
+import { connectSession, sessionStore } from "../session.ts";
 import {
   actionStyle,
   alertStyle,
@@ -66,17 +66,13 @@ export const MemberCard = clientEntry(
       handle.update();
     };
 
-    if (typeof document !== "undefined") {
-      sessionStore.addEventListener("change", () => {
-        const id = sessionStore.member?.id ?? null;
-        if (id && id !== listedFor) {
-          listedFor = id;
-          void loadInvitations();
-        }
-        handle.update();
-      }, { signal: handle.signal });
-      void sessionStore.load();
-    }
+    const session = connectSession(handle, () => {
+      const id = sessionStore.member?.id ?? null;
+      if (id && id !== listedFor) {
+        listedFor = id;
+        void loadInvitations();
+      }
+    });
 
     const run = async (task: () => Promise<void>) => {
       busy = true;
@@ -149,14 +145,15 @@ export const MemberCard = clientEntry(
         : null;
 
     return () => {
-      if (!sessionStore.ready) {
+      const view = session();
+      if (!view.ready) {
         return (
           <section mix={cardStyle}>
             <p>読み込み中…</p>
           </section>
         );
       }
-      if (sessionStore.userId === null) {
+      if (view.userId === null) {
         return (
           <section mix={cardStyle}>
             <h2>会員</h2>
@@ -174,12 +171,12 @@ export const MemberCard = clientEntry(
           </section>
         );
       }
-      const member = sessionStore.member;
+      const member = view.member;
       if (!member) {
         return (
           <section mix={cardStyle}>
             <h2>会員</h2>
-            {sessionStore.canBootstrap
+            {view.canBootstrap
               ? (
                 <>
                   <p>
