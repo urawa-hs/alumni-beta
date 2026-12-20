@@ -10,6 +10,8 @@ export const description = "会員のマイページ。";
 
 /** The cards are islands. */
 export const hydrate = true;
+/** 会員向けのページ。フッターは一行だけ。 */
+export const members = true;
 
 export default function My(_handle: Handle) {
   return () => (

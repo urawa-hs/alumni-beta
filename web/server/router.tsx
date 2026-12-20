@@ -111,6 +111,7 @@ function pageAction(route: { href(): string }, page: PageModule) {
         image={image}
         viewport={page.viewport}
         bare={page.bare}
+        members={page.members}
         script={page.hydrate ? clientRuntime : null}
       >
         <Page />

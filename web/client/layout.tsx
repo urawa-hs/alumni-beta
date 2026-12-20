@@ -74,6 +74,11 @@ export interface LayoutProps {
    */
   bare?: boolean;
   /**
+   * 会員向けのページ（サインインして使う画面）。ランディングと同じ大きなフッターは付けず、
+   * 著作権表示の一行だけにする。
+   */
+  members?: boolean;
+  /**
    * The client runtime, for a page that places an island — resolved by `router.tsx`, because a URL
    * under the deploy prefix and the bundler's naming is a thing only the server knows.
    *
@@ -142,6 +147,8 @@ export interface PageModule<Props = Record<string, never>> {
   viewport?: string;
   /** Set by a page that is the whole screen — see {@link LayoutProps.bare}. */
   bare?: boolean;
+  /** 会員向けのページ — see {@link LayoutProps.members}. */
+  members?: boolean;
 }
 
 /**
@@ -209,6 +216,7 @@ export function Layout(handle: Handle<LayoutProps>) {
             <Shell
               documentLinks={props.documentLinks}
               helper={props.script?.helper ?? null}
+              members={props.members}
             >
               {props.children}
             </Shell>
@@ -256,6 +264,8 @@ export interface ShellProps {
    * would be a control that does nothing. The blog listing ships none on purpose.
    */
   helper?: string | null;
+  /** 会員向けのページ。フッターを一行に縮める — see {@link LayoutProps.members}. */
+  members?: boolean;
 }
 
 /**
@@ -315,19 +325,29 @@ export function Shell(handle: Handle<ShellProps>) {
           </nav>
         </header>
         <main mix={[bandStyle, mainStyle]}>{handle.props.children}</main>
-        <footer mix={footerStyle}>
-          <div mix={footerBrandStyle}>
-            <img
-              src={`${base}/static/img/logo.webp`}
-              alt="埼玉県立浦和高等学校同窓会"
-              width="300"
-              height="88"
-            />
-          </div>
-          <p mix={copyrightStyle}>
-            ©2025 Urawa High School Alumni Association
-          </p>
-        </footer>
+        {handle.props.members
+          ? (
+            <footer mix={memberFooterStyle}>
+              <p mix={copyrightStyle}>
+                ©2025 Urawa High School Alumni Association
+              </p>
+            </footer>
+          )
+          : (
+            <footer mix={footerStyle}>
+              <div mix={footerBrandStyle}>
+                <img
+                  src={`${base}/static/img/logo.webp`}
+                  alt="埼玉県立浦和高等学校同窓会"
+                  width="300"
+                  height="88"
+                />
+              </div>
+              <p mix={copyrightStyle}>
+                ©2025 Urawa High School Alumni Association
+              </p>
+            </footer>
+          )}
       </>
     );
   };
@@ -389,6 +409,9 @@ const footerStyle = css({
   background:
     `linear-gradient(rgba(70, 82, 96, 0.85), rgba(70, 82, 96, 0.85)), url(${base}/static/img/footer.webp) center / cover`,
 });
+
+/** 会員向けページのフッター。著作権表示の帯だけ。 */
+const memberFooterStyle = css({ marginTop: "4rem", color: "#fff" });
 
 const footerBrandStyle = css({
   display: "flex",

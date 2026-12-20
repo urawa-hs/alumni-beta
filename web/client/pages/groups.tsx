@@ -7,6 +7,8 @@ export const description =
   "同窓会の団体（期別・部活・地域・有志の会など）の一覧。";
 
 export const hydrate = true;
+/** 会員向けのページ。フッターは一行だけ。 */
+export const members = true;
 
 export default function Groups(_handle: Handle) {
   return () => (
