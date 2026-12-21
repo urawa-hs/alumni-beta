@@ -13,7 +13,7 @@ import {
 } from "@remix-run/component";
 
 import { routes } from "../routes.ts";
-import { sessionStore } from "../session.ts";
+import { connectSession, sessionStore } from "../session.ts";
 import { metaStyle } from "../theme.ts";
 import { color } from "../tokens.ts";
 
@@ -43,7 +43,7 @@ export const NewsList = clientEntry(
     let items: NewsItem[] | null = null;
     let asMember = false;
 
-    if (typeof document !== "undefined") {
+    handle.queueTask(() => {
       void (async () => {
         try {
           const res = await fetch(routes.api.news.list.href());
@@ -54,20 +54,18 @@ export const NewsList = clientEntry(
         items ??= [];
         handle.update();
       })();
-
-      sessionStore.addEventListener("change", () => {
-        if (sessionStore.member && !asMember) {
-          asMember = true;
-          void sessionStore.api<{ articles: NewsItem[] }>(
-            routes.api.articles.published.href(),
-          ).then((res) => {
-            items = res.articles;
-            handle.update();
-          }).catch(() => {});
-        }
-      }, { signal: handle.signal });
-      void sessionStore.load();
-    }
+    });
+    connectSession(handle, () => {
+      if (sessionStore.member && !asMember) {
+        asMember = true;
+        void sessionStore.api<{ articles: NewsItem[] }>(
+          routes.api.articles.published.href(),
+        ).then((res) => {
+          items = res.articles;
+          handle.update();
+        }).catch(() => {});
+      }
+    });
 
     return () => {
       if (items === null) return <p mix={metaStyle}>読み込み中…</p>;

@@ -11,7 +11,7 @@ import { clientEntry, css, type Handle, on } from "@remix-run/component";
 import { STATUS_LABEL } from "../components/article_status.ts";
 import { MembersOnly } from "../components/members_only.tsx";
 import { routes } from "../routes.ts";
-import { sessionStore } from "../session.ts";
+import { connectSession, sessionStore } from "../session.ts";
 import {
   actionStyle,
   alertStyle,
@@ -115,18 +115,17 @@ export const Proposal = clientEntry(
         body: body === undefined ? undefined : JSON.stringify(body),
       });
 
-    if (typeof document !== "undefined") {
+    // `id` は URL から読むので、最初の描画（サーバーと同じ）が済んでから。
+    handle.queueTask(() => {
       id = new URLSearchParams(globalThis.location.search).get("id") ?? "";
-      sessionStore.addEventListener("change", () => {
-        const me = sessionStore.member?.id ?? null;
-        if (me && me !== loadedFor) {
-          loadedFor = me;
-          void load();
-        }
-        handle.update();
-      }, { signal: handle.signal });
-      void sessionStore.load();
-    }
+    });
+    const session = connectSession(handle, () => {
+      const me = sessionStore.member?.id ?? null;
+      if (me && me !== loadedFor) {
+        loadedFor = me;
+        void load();
+      }
+    });
 
     const submit = (
       handler: (
@@ -219,7 +218,7 @@ export const Proposal = clientEntry(
 
     const detail = (a: Full) => {
       const canEdit = a.status === "proposed" &&
-        (a.proposedBy === sessionStore.member?.id || canReview);
+        (a.proposedBy === session().member?.id || canReview);
       return (
         <>
           <h1>{a.title}</h1>

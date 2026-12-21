@@ -10,7 +10,7 @@ import { clientEntry, type Handle, on } from "@remix-run/component";
 
 import { MembersOnly } from "../components/members_only.tsx";
 import { routes } from "../routes.ts";
-import { sessionStore } from "../session.ts";
+import { connectSession, sessionStore } from "../session.ts";
 import {
   actionStyle,
   alertStyle,
@@ -74,17 +74,13 @@ export const Committee = clientEntry(
       handle.update();
     };
 
-    if (typeof document !== "undefined") {
-      sessionStore.addEventListener("change", () => {
-        const me = sessionStore.member?.id ?? null;
-        if (me && me !== loadedFor) {
-          loadedFor = me;
-          void load();
-        }
-        handle.update();
-      }, { signal: handle.signal });
-      void sessionStore.load();
-    }
+    connectSession(handle, () => {
+      const me = sessionStore.member?.id ?? null;
+      if (me && me !== loadedFor) {
+        loadedFor = me;
+        void load();
+      }
+    });
 
     const onDesignate = (event: SubmitEvent) => {
       event.preventDefault();

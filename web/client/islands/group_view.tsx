@@ -9,7 +9,7 @@ import { clientEntry, css, type Handle, on } from "@remix-run/component";
 
 import { MembersOnly } from "../components/members_only.tsx";
 import { routes } from "../routes.ts";
-import { sessionStore } from "../session.ts";
+import { connectSession, sessionStore } from "../session.ts";
 import {
   actionStyle,
   alertStyle,
@@ -112,18 +112,19 @@ export const GroupView = clientEntry(
         body: body === undefined ? undefined : JSON.stringify(body),
       });
 
-    if (typeof document !== "undefined") {
+    // `id` は URL から読むので、最初の描画（サーバーと同じ）が済んでから。
+    let located = false;
+    handle.queueTask(() => {
       id = new URLSearchParams(globalThis.location.search).get("id") ?? "";
-      sessionStore.addEventListener("change", () => {
-        const me = sessionStore.member?.id ?? null;
-        if (me && me !== loadedFor && id) {
-          loadedFor = me;
-          void load();
-        }
-        handle.update();
-      }, { signal: handle.signal });
-      void sessionStore.load();
-    }
+      located = true;
+    });
+    const session = connectSession(handle, () => {
+      const me = sessionStore.member?.id ?? null;
+      if (me && me !== loadedFor && id) {
+        loadedFor = me;
+        void load();
+      }
+    });
 
     const formValue = (event: SubmitEvent, name: string) => {
       event.preventDefault();
@@ -169,11 +170,11 @@ export const GroupView = clientEntry(
       on<HTMLButtonElement, "click">("click", handler);
 
     return () => {
-      const me = sessionStore.member;
+      const me = session().member;
       const mine = members.find((m) => m.memberId === me?.id);
       return (
         <MembersOnly>
-          {!id ? <p>団体が指定されていません。</p> : null}
+          {located && !id ? <p>団体が指定されていません。</p> : null}
           {group
             ? (
               <>

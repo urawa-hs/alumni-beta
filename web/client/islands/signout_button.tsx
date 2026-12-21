@@ -19,7 +19,7 @@ import {
   type SerializableValue,
 } from "@remix-run/component";
 
-import { sessionStore } from "../session.ts";
+import { connectSession, sessionStore } from "../session.ts";
 import { actionStyle, alertStyle } from "../theme.ts";
 
 export interface SignOutButtonProps {
@@ -34,12 +34,7 @@ export const SignOutButton = clientEntry(
     // thing left on screen.
     let result: { message: string; kind: "success" | "error" } | null = null;
 
-    if (typeof document !== "undefined") {
-      sessionStore.addEventListener("change", () => handle.update(), {
-        signal: handle.signal,
-      });
-      void sessionStore.load();
-    }
+    const session = connectSession(handle);
 
     const onSignoutClick = async () => {
       busy = true;
@@ -60,7 +55,8 @@ export const SignOutButton = clientEntry(
     };
 
     return () => {
-      const signedIn = sessionStore.ready && sessionStore.userId !== null;
+      const { ready, userId } = session();
+      const signedIn = ready && userId !== null;
       return (
         <div>
           {result && (
