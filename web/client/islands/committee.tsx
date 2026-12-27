@@ -3,10 +3,11 @@
  *
  * - 委員会がまだ決まっていなければ、最初の会員にだけ「委員会にする団体」を選ぶフォームを出す
  * - 委員には、吟味中・公開中・見送り・取り下げの記事の一覧（各提案は `/propose?id=` で吟味する）
+ * - 委員には、トップページのフォームから届いたお問い合わせも見せる（未対応・対応済み）
  * - 委員でなければ、どの団体が委員会かだけを見せる
  */
 
-import { clientEntry, type Handle, on } from "@remix-run/component";
+import { clientEntry, css, type Handle, on } from "@remix-run/component";
 
 import { MembersOnly } from "../components/members_only.tsx";
 import { routes } from "../routes.ts";
@@ -26,6 +27,16 @@ interface CommitteeStatus {
   group: { id: string; name: string } | null;
   isCommittee: boolean;
   canDesignate: boolean;
+}
+
+interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  body: string;
+  createdAt: number;
+  handledAt: number | null;
+  handledByName: string | null;
 }
 
 interface Summary {
@@ -49,6 +60,28 @@ export const Committee = clientEntry(
     let error: string | null = null;
     let busy = false;
     let loadedFor: string | null = null;
+    let contactsHandled = false;
+    let contacts: ContactMessage[] = [];
+
+    const loadContacts = async () => {
+      contacts = (await sessionStore.api<{ messages: ContactMessage[] }>(
+        `${routes.api.committee.contacts.href()}${
+          contactsHandled ? "?handled=1" : ""
+        }`,
+      )).messages;
+      handle.update();
+    };
+
+    const markDone = (id: string) => {
+      error = null;
+      void sessionStore.api(
+        routes.api.committee.contactDone.href({ id }),
+        { method: "POST" },
+      ).then(loadContacts).catch((e) => {
+        error = (e as Error).message;
+        handle.update();
+      });
+    };
 
     const loadList = async () => {
       articles = (await sessionStore.api<{ articles: Summary[] }>(
@@ -62,7 +95,7 @@ export const Committee = clientEntry(
         status = await sessionStore.api<CommitteeStatus>(
           routes.api.committee.status.href(),
         );
-        if (status.isCommittee) await loadList();
+        if (status.isCommittee) await Promise.all([loadList(), loadContacts()]);
         if (status.canDesignate) {
           groups = (await sessionStore.api<{ groups: typeof groups }>(
             routes.api.groups.list.href(),
@@ -190,6 +223,61 @@ export const Committee = clientEntry(
                           ))}
                         </ul>
                       )}
+                    <h2>お問い合わせ</h2>
+                    <p mix={metaStyle}>
+                      トップページのフォームから届いたものです。返事は書かれたメールアドレスへメールで送り、済んだら「対応済み」にしてください。
+                    </p>
+                    <p>
+                      {[false, true].map((handled) => (
+                        <button
+                          key={String(handled)}
+                          type="button"
+                          aria-pressed={contactsHandled === handled
+                            ? "true"
+                            : "false"}
+                          mix={[
+                            actionStyle,
+                            contactsHandled === handled ? primaryStyle : null,
+                            on<HTMLButtonElement, "click">("click", () => {
+                              contactsHandled = handled;
+                              void loadContacts();
+                            }),
+                          ]}
+                        >
+                          {handled ? "対応済み" : "未対応"}
+                        </button>
+                      ))}
+                    </p>
+                    {contacts.length === 0
+                      ? <p mix={metaStyle}>ありません。</p>
+                      : contacts.map((c) => (
+                        <article key={c.id} mix={cardStyle}>
+                          <p mix={metaStyle}>
+                            {c.name} さん（
+                            <a href={`mailto:${c.email}`}>{c.email}
+                            </a>）{" ・ "}
+                            {new Date(c.createdAt).toLocaleString("ja-JP")}
+                            {c.handledAt
+                              ? ` ・ ${c.handledByName ?? ""} さんが対応済み`
+                              : ""}
+                          </p>
+                          <p mix={preStyle}>{c.body}</p>
+                          {c.handledAt ? null : (
+                            <button
+                              type="button"
+                              mix={[
+                                actionStyle,
+                                on<HTMLButtonElement, "click">(
+                                  "click",
+                                  () => markDone(c.id),
+                                ),
+                              ]}
+                            >
+                              対応済みにする
+                            </button>
+                          )}
+                        </article>
+                      ))}
                   </>
                 )
                 : <p>委員だけが提案を吟味できます。</p>}
@@ -202,3 +290,5 @@ export const Committee = clientEntry(
     );
   },
 );
+
+const preStyle = css({ whiteSpace: "pre-wrap", overflowWrap: "anywhere" });

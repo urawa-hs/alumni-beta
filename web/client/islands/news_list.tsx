@@ -1,5 +1,6 @@
 /**
- * NewsList — 公開中の記事（お知らせ）の一覧。トップページと `/news` に置く。
+ * NewsList — 公開中の記事と各団体のお知らせの一覧。トップページと `/news` に置く。
+ * 団体のお知らせには団体名の札を付ける。
  *
  * まずログイン不要の `/api/news`（public だけ）を読み、会員だと分かれば会員限定を含む
  * `/api/articles/published` に読み替える。
@@ -22,6 +23,8 @@ interface NewsItem {
   title: string;
   visibility: "public" | "members";
   publishedAt: number;
+  /** 団体のお知らせなら、その団体。 */
+  group: { id: string; name: string } | null;
 }
 
 export interface NewsListProps {
@@ -81,6 +84,9 @@ export const NewsList = clientEntry(
               <a href={`${routes.article.href()}?id=${item.id}`}>
                 {item.title}
               </a>
+              {item.group
+                ? <span mix={badgeStyle}>{item.group.name}</span>
+                : null}
               {item.visibility === "members"
                 ? <span mix={badgeStyle}>会員限定</span>
                 : null}

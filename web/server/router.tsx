@@ -72,6 +72,7 @@ import {
   committeeController,
   newsController,
 } from "./controllers/api/articles.ts";
+import { contactController } from "./controllers/api/contact.ts";
 import { notifyAction } from "./controllers/api/notify.ts";
 import { tursoAction } from "./controllers/api/turso.ts";
 import { jwksAction } from "./controllers/well_known.ts";
@@ -112,6 +113,7 @@ function pageAction(route: { href(): string }, page: PageModule) {
         viewport={page.viewport}
         bare={page.bare}
         members={page.members}
+        landing={page.landing}
         script={page.hydrate ? clientRuntime : null}
       >
         <Page />
@@ -291,6 +293,7 @@ router.map(routes.api.members, membersDirectoryController);
 router.map(routes.api.news, newsController);
 router.map(routes.api.articles, articlesController);
 router.map(routes.api.committee, committeeController);
+router.map(routes.api.contact, contactController);
 
 router.get(`${base}/static/*path`, ({ request }) => staticFiles.fetch(request));
 router.get(`${assetsPath}/*path`, ({ request }) => assets.fetch(request));

@@ -7,11 +7,18 @@
  * - 掲示板に書く、ニックネームを決める: その団体の所属者
  * - 名前・説明・参加方法の変更、所属者の追加・削除・役割の変更: その団体の管理者
  * - 投稿の削除: 書いた本人か、その団体の管理者
+ * - 外向けのお知らせを出す・消す: その団体の管理者（読むのは会員なら誰でも。public のものは
+ *   `/api/news` でログインせずに読める）
  */
 
 import { createController } from "@remix-run/fetch-router";
 
 import { routes } from "../../../client/routes.ts";
+import {
+  createAnnouncement,
+  deleteAnnouncement,
+  listGroupAnnouncements,
+} from "../../lib/announcements.ts";
 import { getDb } from "../../lib/db/mod.ts";
 import {
   addGroupMember,
@@ -35,6 +42,7 @@ import {
 import { findMember, type Member } from "../../lib/members.ts";
 import { problem } from "../../lib/problem.ts";
 import { dpop } from "../../middleware/dpop.ts";
+import { articleInput } from "./articles.ts";
 import { requireMember, type SessionContext } from "./members.ts";
 
 const POST_MAX = 4000;
@@ -312,6 +320,54 @@ export const groupsController = createController(routes.api.groups, {
         loaded.member,
       );
       if (!ok) return forbidden("消せるのは書いた本人か管理者だけです。");
+      return new Response(null, { status: 204 });
+    },
+
+    async announcements(context) {
+      const loaded = await loadGroup(context);
+      if (loaded instanceof Response) return loaded;
+      return Response.json({
+        announcements: await listGroupAnnouncements(
+          await getDb(),
+          loaded.group.id,
+          true,
+        ),
+      });
+    },
+
+    async createAnnouncement(context) {
+      const loaded = await loadGroup(context);
+      if (loaded instanceof Response) return loaded;
+      if (loaded.role !== "admin") {
+        return forbidden("お知らせを出せるのは団体の管理者だけです。");
+      }
+      const input = articleInput(await readJson(context.request));
+      if (typeof input === "string") {
+        return problem({ status: 400, detail: input });
+      }
+      const id = await createAnnouncement(
+        await getDb(),
+        loaded.group.id,
+        loaded.member,
+        input,
+      );
+      return Response.json({ id }, { status: 201 });
+    },
+
+    async deleteAnnouncement(context) {
+      const loaded = await loadGroup(context);
+      if (loaded instanceof Response) return loaded;
+      if (loaded.role !== "admin") {
+        return forbidden("お知らせを消せるのは団体の管理者だけです。");
+      }
+      const ok = await deleteAnnouncement(
+        await getDb(),
+        loaded.group.id,
+        context.params.announcementId ?? "",
+      );
+      if (!ok) {
+        return problem({ status: 404, detail: "お知らせが見つかりません。" });
+      }
       return new Response(null, { status: 204 });
     },
   },

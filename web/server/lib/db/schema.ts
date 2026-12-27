@@ -106,4 +106,32 @@ CREATE TABLE IF NOT EXISTS article_comments (
   created_at  INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS article_comments_article ON article_comments(article_id, created_at);
+
+-- トップページの「お問い合わせ」フォームから届いたもの。ログイン不要で送れ、
+-- ホームページ委員会の委員が読む。対応したら handled_at を入れる。
+CREATE TABLE IF NOT EXISTS contact_messages (
+  id          TEXT PRIMARY KEY,
+  name        TEXT NOT NULL,
+  email       TEXT NOT NULL,
+  body        TEXT NOT NULL,
+  created_at  INTEGER NOT NULL,
+  handled_by  TEXT REFERENCES members(id),
+  handled_at  INTEGER
+);
+CREATE INDEX IF NOT EXISTS contact_messages_created ON contact_messages(handled_at, created_at);
+
+-- 団体の外向けの「お知らせ」。団体の管理者が出し、委員会の吟味を通さずすぐ公開される。
+-- public は誰でも、members は会員だけが読める。トップページの「お知らせ」にも並ぶ。
+CREATE TABLE IF NOT EXISTS group_announcements (
+  id          TEXT PRIMARY KEY,
+  group_id    TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+  title       TEXT NOT NULL,
+  body        TEXT NOT NULL,
+  visibility  TEXT NOT NULL DEFAULT 'public' CHECK (visibility IN ('public','members')),
+  author_id   TEXT NOT NULL REFERENCES members(id),
+  created_at  INTEGER NOT NULL,
+  updated_at  INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS group_announcements_group ON group_announcements(group_id, created_at);
+CREATE INDEX IF NOT EXISTS group_announcements_created ON group_announcements(created_at);
 `;
