@@ -40,7 +40,7 @@ import { css, type Handle, type RemixNode } from "@remix-run/component";
 import { base, BASE_META_NAME } from "./base.ts";
 import { NavAuth } from "./islands/nav_auth.tsx"; // [feature:signin]
 import { routes } from "./routes.ts";
-import { color, contentWidth } from "./tokens.ts";
+import { color, contentWidth, radius } from "./tokens.ts";
 
 /** What every page hands the shell. */
 export interface LayoutProps {
@@ -78,6 +78,11 @@ export interface LayoutProps {
    * 著作権表示の一行だけにする。
    */
   members?: boolean;
+  /**
+   * トップページ（外向けの入口）。ヘッダーのナビゲーションを出さず、代わりに会員ページ
+   * （`/my`）への「会員の方」ボタンだけを置く。
+   */
+  landing?: boolean;
   /**
    * The client runtime, for a page that places an island — resolved by `router.tsx`, because a URL
    * under the deploy prefix and the bundler's naming is a thing only the server knows.
@@ -149,6 +154,8 @@ export interface PageModule<Props = Record<string, never>> {
   bare?: boolean;
   /** 会員向けのページ — see {@link LayoutProps.members}. */
   members?: boolean;
+  /** トップページ — see {@link LayoutProps.landing}. */
+  landing?: boolean;
 }
 
 /**
@@ -218,6 +225,7 @@ export function Layout(handle: Handle<LayoutProps>) {
               documentLinks={props.documentLinks}
               helper={props.script?.helper ?? null}
               members={props.members}
+              landing={props.landing}
             >
               {props.children}
             </Shell>
@@ -267,6 +275,8 @@ export interface ShellProps {
   helper?: string | null;
   /** 会員向けのページ。フッターを一行に縮める — see {@link LayoutProps.members}. */
   members?: boolean;
+  /** トップページ。ナビの代わりに「会員の方」ボタン — see {@link LayoutProps.landing}. */
+  landing?: boolean;
 }
 
 /**
@@ -307,23 +317,35 @@ export function Shell(handle: Handle<ShellProps>) {
               height="106"
             />
           </a>
-          <nav mix={navStyle}>
-            <a href={routes.news.href()} data-rmx-document={document}>
-              お知らせ
-            </a>
-            <a href={routes.groups.href()} data-rmx-document={document}>
-              団体
-            </a>
-            {/* [feature:signin] */}
-            {handle.props.documentLinks
-              ? (
-                // A `@remix-run/spa` router renders this shell in the browser and has no way to
-                // hydrate an island, so the sign-in island is replaced by a plain link that leaves
-                // the client router. `/my` has the real control.
-                <a href={routes.my.href()} data-rmx-document="">ログイン</a>
-              )
-              : <NavAuth myHref={routes.my.href()} />}
-          </nav>
+          {handle.props.landing
+            ? (
+              <a
+                href={routes.my.href()}
+                mix={memberButtonStyle}
+                data-rmx-document={document}
+              >
+                会員の方
+              </a>
+            )
+            : (
+              <nav mix={navStyle}>
+                <a href={routes.news.href()} data-rmx-document={document}>
+                  お知らせ
+                </a>
+                <a href={routes.groups.href()} data-rmx-document={document}>
+                  団体
+                </a>
+                {/* [feature:signin] */}
+                {handle.props.documentLinks
+                  ? (
+                    // A `@remix-run/spa` router renders this shell in the browser and has no way to
+                    // hydrate an island, so the sign-in island is replaced by a plain link that leaves
+                    // the client router. `/my` has the real control.
+                    <a href={routes.my.href()} data-rmx-document="">ログイン</a>
+                  )
+                  : <NavAuth myHref={routes.my.href()} />}
+              </nav>
+            )}
         </header>
         <main mix={[bandStyle, mainStyle]}>{handle.props.children}</main>
         {handle.props.members
@@ -393,6 +415,20 @@ const trialStyle = css({
   background: "#fff4d6",
   color: "#6b4e00",
   borderBottom: "1px solid #f0d58a",
+});
+
+/** トップページのヘッダー右の「会員の方」ボタン。 */
+const memberButtonStyle = css({
+  display: "inline-block",
+  padding: "0.5rem 1.1rem",
+  border: `1px solid ${color.accent}`,
+  borderRadius: radius.md,
+  background: color.accent,
+  color: color.onAccent,
+  textDecoration: "none",
+  fontWeight: 600,
+  whiteSpace: "nowrap",
+  "&:hover": { filter: "brightness(1.08)", color: color.onAccent },
 });
 
 const navStyle = css({

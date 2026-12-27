@@ -9,6 +9,7 @@
     "jsr:@kuboon/qrcode-gen@0.1": "0.1.0",
     "jsr:@kuboon/share-element@0.7": "0.7.0",
     "jsr:@panva/jose@^6.3.1": "6.3.1",
+    "jsr:@remix-kbn/apple-ui@0.1": "0.1.0",
     "jsr:@remix-kbn/assets-deno@0.9": "0.9.0",
     "jsr:@remix-kbn/data-table-sqlite-turso@0.7": "0.7.0",
     "jsr:@remix-kbn/helper-agent@0.4": "0.4.0",
@@ -31,6 +32,7 @@
     "npm:@libsql/client@~0.17.4": "0.17.4",
     "npm:@lightpanda/browser@*": "2.0.2",
     "npm:@lightpanda/browser@^2.0.2": "2.0.2",
+    "npm:@remix-run/component@^1.2.0": "1.4.0",
     "npm:@remix-run/component@^1.4.0": "1.4.0",
     "npm:@remix-run/cop-middleware@^1.0.2": "1.0.2",
     "npm:@remix-run/csp-middleware@^1.0.2": "1.0.2",
@@ -115,6 +117,12 @@
     },
     "@panva/jose@6.3.1": {
       "integrity": "3f919c700f803d0abf2379a52d25ae639e42cf023e2fe1e39cd6f0e40e8f7118"
+    },
+    "@remix-kbn/apple-ui@0.1.0": {
+      "integrity": "d83c2369a052f8a992e2664b61c96774132991274f080085cdd834eca7720246",
+      "dependencies": [
+        "npm:@remix-run/component@^1.2.0"
+      ]
     },
     "@remix-kbn/assets-deno@0.9.0": {
       "integrity": "8295e2882f80fea7961922420541e30bbb8f78b1dd40378aadc1ba711ec5ee0b",
@@ -2753,6 +2761,7 @@
       "jsr:@kuboon/md@0.9",
       "jsr:@kuboon/share-element@0.7",
       "jsr:@panva/jose@^6.3.1",
+      "jsr:@remix-kbn/apple-ui@0.1",
       "jsr:@remix-kbn/assets-deno@0.9",
       "jsr:@remix-kbn/data-table-sqlite-turso@0.7",
       "jsr:@remix-kbn/helper-agent@0.4",

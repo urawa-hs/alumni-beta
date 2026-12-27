@@ -1,5 +1,6 @@
 /**
- * ArticleView — `/article?id=…` の公開記事。public ならログイン不要、会員限定なら会員だけ。
+ * ArticleView — `/article?id=…` の公開記事か団体のお知らせ。public ならログイン不要、会員限定なら
+ * 会員だけ。
  */
 
 import { clientEntry, css, type Handle } from "@remix-run/component";
@@ -14,6 +15,8 @@ interface ArticleData {
   body: string;
   visibility: "public" | "members";
   publishedAt: number;
+  /** 団体のお知らせなら、その団体。 */
+  group: { id: string; name: string } | null;
 }
 
 export const ArticleView = clientEntry(
@@ -78,6 +81,17 @@ export const ArticleView = clientEntry(
           <p mix={metaStyle}>
             {new Date(article.publishedAt).toLocaleDateString("ja-JP")}
             {article.visibility === "members" ? " ・ 会員限定" : ""}
+            {article.group
+              ? (
+                <>
+                  {" ・ "}
+                  <a href={`${routes.group.href()}?id=${article.group.id}`}>
+                    {article.group.name}
+                  </a>
+                  {" のお知らせ"}
+                </>
+              )
+              : null}
           </p>
           <div mix={bodyStyle}>{article.body}</div>
           <p>

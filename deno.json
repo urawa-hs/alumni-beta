@@ -55,6 +55,7 @@
     "@kuboon/dpop": "jsr:@kuboon/dpop@^0.3.0",
     "@kuboon/kv": "jsr:@kuboon/kv@^0.4.0",
     "@kuboon/md": "jsr:@kuboon/md@^0.9.0",
+    "@remix-kbn/apple-ui": "jsr:@remix-kbn/apple-ui@^0.1.0",
     "@remix-kbn/data-table-sqlite-turso": "jsr:@remix-kbn/data-table-sqlite-turso@^0.7.0",
     "@kuboon/share-element": "jsr:@kuboon/share-element@^0.7.0",
     "@libsql/client": "npm:@libsql/client@^0.18.0",

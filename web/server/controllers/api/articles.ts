@@ -1,7 +1,7 @@
 /**
  * 記事（お知らせ）とホームページ委員会の API。
  *
- * - `/api/news/*`: 公開中の `public` 記事。ログイン不要（トップページの「お知らせ」）
+ * - `/api/news/*`: 公開中の `public` 記事と団体のお知らせ。ログイン不要（トップページの「お知らせ」）
  * - `/api/articles/*`: 会員向け。会員限定の記事も含めた公開記事、提案、自分の提案、意見
  * - `/api/committee/*`: ホームページ委員会の所属者向け。提案の吟味、承認・見送り・取り下げ。
  *   委員会の指定だけは最初の会員
@@ -18,20 +18,20 @@ import {
   designateCommittee,
   editProposal,
   findArticle,
-  findPublished,
   isCommitteeMember,
   isFounder,
   listByProposer,
   listByStatus,
   listComments,
-  listPublished,
   proposeArticle,
   review,
   type Visibility,
   withdraw,
 } from "../../lib/articles.ts";
+import { listContactMessages, markContactHandled } from "../../lib/contact.ts";
 import { getDb } from "../../lib/db/mod.ts";
 import { findGroup } from "../../lib/groups.ts";
+import { findNews, newsFeed } from "../../lib/news.ts";
 import type { Member } from "../../lib/members.ts";
 import { problem } from "../../lib/problem.ts";
 import { dpop } from "../../middleware/dpop.ts";
@@ -84,15 +84,6 @@ export const summary = (a: Article) => ({
   reviewNote: a.reviewNote,
 });
 
-/** 公開記事として見せる形（提案者などの内部情報は出さない）。 */
-const publicView = (a: Article) => ({
-  id: a.id,
-  title: a.title,
-  body: a.body,
-  visibility: a.visibility,
-  publishedAt: a.publishedAt,
-});
-
 async function requireCommittee(
   context: Parameters<typeof requireMember>[0],
 ): Promise<Member | Response> {
@@ -111,11 +102,10 @@ export const newsController = createController(routes.api.news, {
   actions: {
     /** 公開中の public 記事（ログイン不要）。 */
     async list() {
-      const articles = await listPublished(await getDb(), false);
-      return Response.json({ articles: articles.map(publicView) });
+      return Response.json({ articles: await newsFeed(await getDb(), false) });
     },
     async show(context) {
-      const article = await findPublished(
+      const article = await findNews(
         await getDb(),
         context.params.id ?? "",
         false,
@@ -123,7 +113,7 @@ export const newsController = createController(routes.api.news, {
       if (!article) {
         return problem({ status: 404, detail: "記事が見つかりません。" });
       }
-      return Response.json({ article: publicView(article) });
+      return Response.json({ article });
     },
   },
 });
@@ -135,14 +125,13 @@ export const articlesController = createController(routes.api.articles, {
     async published(context) {
       const member = await requireMember(context);
       if (member instanceof Response) return member;
-      const articles = await listPublished(await getDb(), true);
-      return Response.json({ articles: articles.map(publicView) });
+      return Response.json({ articles: await newsFeed(await getDb(), true) });
     },
 
     async publishedOne(context) {
       const member = await requireMember(context);
       if (member instanceof Response) return member;
-      const article = await findPublished(
+      const article = await findNews(
         await getDb(),
         context.params.id ?? "",
         true,
@@ -150,7 +139,7 @@ export const articlesController = createController(routes.api.articles, {
       if (!article) {
         return problem({ status: 404, detail: "記事が見つかりません。" });
       }
-      return Response.json({ article: publicView(article) });
+      return Response.json({ article });
     },
 
     /** 記事を提案する。 */
@@ -337,6 +326,32 @@ export const committeeController = createController(routes.api.committee, {
       );
       if (!ok) {
         return problem({ status: 409, detail: "公開中の記事ではありません。" });
+      }
+      return new Response(null, { status: 204 });
+    },
+
+    /** お問い合わせ（?handled=1 で対応済み）。 */
+    async contacts(context) {
+      const member = await requireCommittee(context);
+      if (member instanceof Response) return member;
+      const handled =
+        new URL(context.request.url).searchParams.get("handled") === "1";
+      return Response.json({
+        messages: await listContactMessages(await getDb(), handled),
+      });
+    },
+
+    /** お問い合わせを対応済みにする。 */
+    async contactDone(context) {
+      const member = await requireCommittee(context);
+      if (member instanceof Response) return member;
+      const ok = await markContactHandled(
+        await getDb(),
+        context.params.id ?? "",
+        member,
+      );
+      if (!ok) {
+        return problem({ status: 409, detail: "すでに対応済みです。" });
       }
       return new Response(null, { status: 204 });
     },

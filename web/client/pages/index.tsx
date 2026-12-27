@@ -6,6 +6,7 @@
 import { css, type Handle } from "@remix-run/component";
 
 import { base } from "../base.ts";
+import { ContactForm } from "../islands/contact_form.tsx";
 import { NewsList } from "../islands/news_list.tsx";
 import { routes } from "../routes.ts";
 import { sectionHeadingStyle } from "../theme.ts";
@@ -18,6 +19,9 @@ export const description =
 /** The shell places the sign-in island, so every page boots the runtime. */
 export const hydrate = true;
 
+/** ヘッダーにナビを出さず、「会員の方」ボタンだけを置く。 */
+export const landing = true;
+
 const aboutLinks = [
   { label: "会長ご挨拶", href: () => routes.about.message.href() },
   { label: "同窓会概要", href: () => routes.about.overview.href() },
@@ -27,7 +31,6 @@ const aboutLinks = [
 ];
 
 const externalLinks = [
-  { label: "note", href: "https://note.com/urawa_hs_alumni" },
   { label: "浦和高校HP", href: "https://urawa-h.spec.ed.jp/" },
   { label: "旧同窓会HP", href: "http://urako-tama.com/" },
 ];
@@ -78,11 +81,7 @@ export default function Home(_handle: Handle) {
 
       <section mix={sectionStyle}>
         <h2 mix={sectionHeadingStyle}>Contact</h2>
-        <p>
-          同窓会に関するお問い合わせは、事務局（
-          <a href="mailto:urako-ob@u.email.ne.jp">urako-ob@u.email.ne.jp</a>
-          ）までメールにてお願いいたします。
-        </p>
+        <ContactForm />
       </section>
     </>
   );

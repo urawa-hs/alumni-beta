@@ -89,6 +89,8 @@ export const routes = route(base, {
       edit: post("/:id/edit"),
       comment: post("/:id/comments"),
     }),
+    // トップページの「お問い合わせ」フォーム（ログイン不要）
+    contact: route("contact", { create: post("/") }),
     // ホームページ委員会
     committee: route("committee", {
       status: get("/"),
@@ -96,6 +98,9 @@ export const routes = route(base, {
       list: get("/articles"),
       review: post("/articles/:id/review"),
       withdraw: post("/articles/:id/withdraw"),
+      /** お問い合わせ（?handled=1 で対応済み） */
+      contacts: get("/contacts"),
+      contactDone: post("/contacts/:id/done"),
     }),
     groups: route("groups", {
       list: get("/"),
@@ -111,6 +116,10 @@ export const routes = route(base, {
       posts: get("/:id/posts"),
       createPost: post("/:id/posts"),
       deletePost: post("/:id/posts/:postId/delete"),
+      /** 団体の外向けのお知らせ（書く・消すは管理者） */
+      announcements: get("/:id/announcements"),
+      createAnnouncement: post("/:id/announcements"),
+      deleteAnnouncement: post("/:id/announcements/:announcementId/delete"),
     }),
     invitations: route("invitations", {
       list: get("/"),
